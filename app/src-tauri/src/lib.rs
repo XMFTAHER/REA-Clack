@@ -1,16 +1,16 @@
-//! REA Clack Pet —— 库入口(Tauri 2)
-//! 模块:settings / commands / state / tray / windowctl / settings_window / input
+//! REA Clack Pet —— 库入口(Tauri 2 四层架构)
 
-pub mod commands;
-pub mod input;
-pub mod settings;
-pub mod settings_window;
-pub mod state;
-pub mod tray;
-pub mod windowctl;
+pub(crate) mod adapters;
+pub(crate) mod application;
+pub(crate) mod composition;
+pub(crate) mod domain;
+pub(crate) mod entrypoints;
+pub(crate) mod providers;
 
-use state::{HitRegionsState, SharedState};
-use tauri::{Manager, WindowEvent};
+use tauri::{Emitter, Manager, WindowEvent};
+
+use crate::adapters::settings_window_adapter;
+use crate::entrypoints::commands;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -22,70 +22,50 @@ pub fn run() {
             let _ = win.show();
         }
         // 重复启动时打开设置窗口(用户可见入口)
-        let _ = settings_window::open(app);
-        use tauri::Emitter;
+        let _ = settings_window_adapter::open(app);
         let _ = app.emit("pet-action", "show");
     }));
 
     builder
-        .manage(SharedState::new(settings::Settings::default()))
-        .manage(HitRegionsState::default())
         .invoke_handler(tauri::generate_handler![
             commands::get_state,
             commands::get_settings_state,
             commands::update_settings,
             commands::quit_app,
+            commands::restart_app,
             commands::app_version,
             commands::main_window_visible,
             commands::open_settings,
-            windowctl::set_hit_regions,
-            windowctl::begin_drag,
-            windowctl::reset_position,
-            windowctl::reset_window_bounds,
+            commands::set_tray_status,
+            commands::request_input_permission,
+            commands::open_privacy_settings,
+            commands::set_hit_regions,
+            commands::begin_drag,
+            commands::reset_position,
+            commands::reset_window_bounds,
         ])
-        .setup(|app| {
-            let handle = app.handle().clone();
-            // 加载持久化设置(损坏自动回落,见 settings::load)
-            let loaded = settings::load(&handle);
-            {
-                let state = app.state::<SharedState>();
-                *state.settings.lock().unwrap() = loaded.clone();
-            }
-            tray::setup(&handle)?;
-            windowctl::ensure_visible(&handle);
-            settings_window::create_hidden(&handle)?;
-            windowctl::spawn_clickthrough_watcher(handle.clone());
-            // 常驻帧发射线程:光标轮询不依赖授权(仅内存态,零上传)
-            input::InputService::start_emitter(&handle);
-            // 应用启动态:置顶/穿透/输入授权
-            windowctl::apply_settings(&handle, &loaded);
-            log::info!(
-                "REA Clack Pet 启动,版本 {}(输入同步: {})",
-                settings::APP_VERSION,
-                if loaded.input_sync_enabled {
-                    "已授权"
-                } else {
-                    "关闭"
+        .setup(|app| composition::bootstrap(app))
+        .on_window_event(|window, event| match event {
+            WindowEvent::CloseRequested { api, .. } => match window.label() {
+                settings_window_adapter::SETTINGS_LABEL => {
+                    // 设置窗口关闭 → 阻止销毁并隐藏(保活)
+                    api.prevent_close();
+                    settings_window_adapter::on_close_requested(window);
                 }
-            );
-            Ok(())
-        })
-        .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { .. } = event {
-                match window.label() {
-                    settings_window::SETTINGS_LABEL => {
-                        // 设置窗口关闭 → 隐藏(保活)
-                        settings_window::on_close_requested(window);
-                    }
-                    "main" => {
-                        // 主窗关闭请求:桌宠退出统一走 quit_app,防止误关
-                        let _ = window.hide();
-                        use tauri::Emitter;
-                        let _ = window.app_handle().emit("pet-action", "hide");
-                    }
-                    _ => {}
+                "main" => {
+                    // 主窗关闭请求:阻止销毁并隐藏，桌宠退出统一走 quit_app
+                    api.prevent_close();
+                    let _ = window.hide();
+                    let _ = window.app_handle().emit("pet-action", "hide");
+                }
+                _ => {}
+            },
+            WindowEvent::ThemeChanged(_) | WindowEvent::Focused(true) => {
+                if let Some(runtime) = window.app_handle().try_state::<composition::AppRuntime>() {
+                    runtime.on_system_theme_changed();
                 }
             }
+            _ => {}
         })
         .run(tauri::generate_context!())
         .expect("Tauri 运行失败");

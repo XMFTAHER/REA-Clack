@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+
+  <linearGradient id="creamRBase" x1="0.3" y1="0.05" x2="0.72" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="56%" stop-color="#FAF7FA"/>
+    <stop offset="86%" stop-color="#EDE4F0"/>
+    <stop offset="100%" stop-color="#D7CBE0"/>
+  </linearGradient>
+  <linearGradient id="creamRFold" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0%" stop-color="#E7DCEB" stop-opacity="0.34"/>
+    <stop offset="100%" stop-color="#C8BBD4" stop-opacity="0.64"/>
+  </linearGradient>
+  <linearGradient id="creamRSpec" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="creamBlurR" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="7"/>
+  </filter>
+  <clipPath id="creamRClip">
+    <path d="M 632,542 C 626,474 646,396 686,352 C 748,290 818,230 868,186 C 888,258 882,356 854,432 C 908,454 934,516 918,572 C 922,606 918,630 910,644 C 858,650 738,602 652,558 C 638,552 633,548 632,542 Z"/>
+  </clipPath>
+        
+</defs>
+
+  <g clip-path="url(#creamRClip)">
+    <path d="M 632,542 C 626,474 646,396 686,352 C 748,290 818,230 868,186 C 888,258 882,356 854,432 C 908,454 934,516 918,572 C 922,606 918,630 910,644 C 858,650 738,602 652,558 C 638,552 633,548 632,542 Z" fill="url(#creamRBase)"/>
+    <!-- Right underside plush shadow -->
+    <path d="M 642,552 C 718,518 836,522 908,588 C 916,606 916,628 910,642 C 856,648 738,600 642,552 Z" fill="url(#creamRFold)" filter="url(#creamBlurR)"/>
+    <!-- Swirl fold separating puff and tall peak -->
+    <path d="M 686,354 C 718,386 776,418 854,434 C 814,458 746,474 684,464 C 656,432 664,382 686,354 Z" fill="url(#creamRFold)" filter="url(#creamBlurR)"/>
+    <!-- Crest highlights -->
+    <path d="M 684,512 C 756,476 846,482 894,538 C 838,506 758,502 684,512 Z" fill="url(#creamRSpec)" filter="url(#creamBlurR)"/>
+    <path d="M 718,342 C 766,288 820,236 858,204 C 836,256 792,312 752,356 Z" fill="url(#creamRSpec)" filter="url(#creamBlurR)"/>
+  </g>
+        
+</svg>

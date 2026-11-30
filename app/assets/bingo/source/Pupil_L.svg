@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+
+  <radialGradient id="pupilCoreGradL" cx="0.48" cy="0.44" r="0.55">
+    <stop offset="0%" stop-color="#351B19"/>
+    <stop offset="70%" stop-color="#482725"/>
+    <stop offset="100%" stop-color="#5A342F" stop-opacity="0"/>
+  </radialGradient>
+            
+</defs>
+
+  <ellipse cx="391" cy="664" rx="22" ry="34" fill="url(#pupilCoreGradL)"/>
+  <ellipse cx="384" cy="643" rx="10.5" ry="13.5" fill="#FFFDFD"/>
+  <ellipse cx="400" cy="680" rx="5.2" ry="5.8" fill="#FFFDFD" opacity="0.78"/>
+            
+</svg>

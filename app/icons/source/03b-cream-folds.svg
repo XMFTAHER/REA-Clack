@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="foldGradA" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+      <stop offset="0%" stop-color="#ECE4EE" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#CFC4DA" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="foldGradB" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#EAE1EC" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#C8BDD4" stop-opacity="0.58"/>
+    </linearGradient>
+    <linearGradient id="foldHighlight" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#F7F2F7" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <!-- Left puff underside & swirl crease -->
+  <path d="M 106,620 C 134,580 236,534 388,534 C 400,534 405,537 405,540 C 325,585 152,644 106,620 Z" fill="url(#foldGradA)"/>
+  <!-- Left swirl S-curve piping fold (under upper-left curl) -->
+  <path d="M 178,480 C 232,462 326,482 396,532 C 330,506 244,500 176,534 C 166,512 170,492 178,480 Z" fill="url(#foldGradB)"/>
+  <!-- Left peak inner twist crease -->
+  <path d="M 244,404 C 282,422 332,456 382,504 C 336,472 284,454 242,454 C 228,434 232,414 244,404 Z" fill="url(#foldGradB)"/>
+  <!-- Center puff plush underside shading -->
+  <path d="M 412,538 C 468,510 562,510 644,544 C 652,548 656,554 655,558 C 595,585 465,585 412,538 Z" fill="url(#foldGradA)"/>
+  <!-- Middle swirl S-curve crease -->
+  <path d="M 486,396 C 460,428 432,474 416,522 C 446,486 500,456 568,458 C 534,434 504,414 486,396 Z" fill="url(#foldGradB)"/>
+  <!-- Right puff underside shading -->
+  <path d="M 656,556 C 722,522 832,524 904,588 C 912,604 914,626 910,640 C 858,646 740,598 656,556 Z" fill="url(#foldGradA)"/>
+  <!-- Right swirl fold separating right puff and tall peak -->
+  <path d="M 688,354 C 718,386 774,418 852,434 C 814,458 748,472 686,464 C 658,432 666,382 688,354 Z" fill="url(#foldGradB)"/>
+  <!-- Subtle plush white crest highlights on the three front puffs -->
+  <path d="M 152,566 C 216,522 314,504 388,524 C 318,524 226,544 152,566 Z" fill="url(#foldHighlight)"/>
+  <path d="M 442,508 C 498,468 584,468 634,514 C 578,492 504,492 442,508 Z" fill="url(#foldHighlight)"/>
+  <path d="M 688,514 C 756,478 844,484 892,538 C 838,508 758,504 688,514 Z" fill="url(#foldHighlight)"/>
+</svg>

@@ -47,17 +47,49 @@ body.preview {
   place-items: center;
   padding: 8px;
 }
+.stage.bg-checker {
+  background-color: #26232a;
+  background-image:
+    linear-gradient(45deg, #322f38 25%, transparent 25%),
+    linear-gradient(-45deg, #322f38 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #322f38 75%),
+    linear-gradient(-45deg, transparent 75%, #322f38 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+}
+.stage.bg-dark {
+  background: #1b1922;
+}
+.stage.bg-light {
+  background: #f5f2ec;
+}
 .stage canvas {
-  background: #26232a;
+  background: transparent;
   border-radius: 8px;
+  cursor: grab;
+}
+.stage canvas:active {
+  cursor: grabbing;
 }
 .demo-bar {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
-  margin-top: 14px;
+  margin-top: 12px;
   font-size: 12px;
   color: #9d97a1;
+}
+.demo-label {
+  color: #c2bcc8;
+  font-weight: 500;
+}
+.wire-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #d6d1dc;
+  cursor: pointer;
 }
 .demo-bar button {
   padding: 6px 14px;
@@ -67,8 +99,20 @@ body.preview {
   color: #eeece6;
   cursor: pointer;
 }
-.demo-bar button:hover {
+.demo-bar button:hover:not(:disabled) {
   background: #403b47;
+}
+.demo-bar button.is-active {
+  background: #4a6b55;
+  border-color: #77ad89;
+  color: #ffffff;
+  font-weight: 600;
+}
+.demo-bar.is-disabled {
+  opacity: 0.45;
+}
+.demo-bar button:disabled {
+  cursor: not-allowed;
 }
 .note {
   font-size: 12px;

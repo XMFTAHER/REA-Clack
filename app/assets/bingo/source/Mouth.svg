@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+
+  <linearGradient id="tongueGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+    <stop offset="0%" stop-color="#F6959A"/>
+    <stop offset="100%" stop-color="#DA6A73"/>
+  </linearGradient>
+        
+</defs>
+
+  <path d="M 472,695 C 484,690 498,704 517,710 C 536,704 550,690 562,695 C 566,714 560,732 548,745 C 538,730 528,724 517,724 C 506,724 496,730 486,745 C 474,732 468,714 472,695 Z" fill="#5D3033"/>
+  <path d="M 486,745 C 496,730 506,724 517,724 C 528,724 538,730 548,745 C 539,762 529,768 517,768 C 505,768 495,762 486,745 Z" fill="url(#tongueGrad)"/>
+  <ellipse cx="517" cy="738" rx="14" ry="5" fill="#FFBEC2" opacity="0.42"/>
+        
+</svg>

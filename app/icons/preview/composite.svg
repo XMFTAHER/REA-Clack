@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g id="01-background">
+<defs>
+    <linearGradient id="L0_skyBg" x1="0.25" y1="0" x2="0.75" y2="1">
+      <stop offset="0%" stop-color="#B9DDFF"/>
+      <stop offset="55%" stop-color="#9BC7F4"/>
+      <stop offset="100%" stop-color="#83B2E6"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#L0_skyBg)"/>
+  </g>
+  <g id="02-caramel-body">
+<defs>
+    <radialGradient id="L1_caramelBody" cx="0.34" cy="0.34" r="0.75" fx="0.28" fy="0.28">
+      <stop offset="0%" stop-color="#F6C59F"/>
+      <stop offset="45%" stop-color="#E4A77D"/>
+      <stop offset="78%" stop-color="#C98761"/>
+      <stop offset="100%" stop-color="#9E654A"/>
+    </radialGradient>
+  </defs>
+  <path id="caramel-bun" d="M 100,628 C 145,650 325,585 405,540 C 465,585 595,585 655,558 C 740,598 860,648 912,642 C 932,685 930,775 882,825 C 825,882 700,886 512,886 C 324,886 198,882 140,825 C 90,775 86,685 100,628 Z" fill="url(#L1_caramelBody)"/>
+  </g>
+  <g id="03a-cream-silhouette">
+<defs>
+    <linearGradient id="L2_creamBase" x1="0.3" y1="0.05" x2="0.7" y2="0.98">
+      <stop offset="0%" stop-color="#FFFDFD"/>
+      <stop offset="55%" stop-color="#FAF7FA"/>
+      <stop offset="100%" stop-color="#EAE1EC"/>
+    </linearGradient>
+  </defs>
+  <path id="cream-crown" d="M 100,628 C 86,580 112,515 178,480 C 178,448 212,418 242,402 C 252,320 342,248 446,232 C 424,288 430,352 486,396 C 535,342 602,296 668,274 C 652,312 658,342 688,354 C 748,292 818,232 868,188 C 886,258 880,356 854,432 C 908,454 934,515 918,572 C 922,604 920,626 912,642 C 860,648 740,598 655,558 C 595,585 465,585 405,540 C 325,585 145,650 100,628 Z" fill="url(#L2_creamBase)"/>
+  </g>
+  <g id="03b-cream-folds">
+<defs>
+    <linearGradient id="L3_foldGradA" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+      <stop offset="0%" stop-color="#ECE4EE" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#CFC4DA" stop-opacity="0.62"/>
+    </linearGradient>
+    <linearGradient id="L3_foldGradB" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#EAE1EC" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#C8BDD4" stop-opacity="0.58"/>
+    </linearGradient>
+    <linearGradient id="L3_foldHighlight" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#F7F2F7" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <!-- Left puff underside & swirl crease -->
+  <path d="M 106,620 C 134,580 236,534 388,534 C 400,534 405,537 405,540 C 325,585 152,644 106,620 Z" fill="url(#L3_foldGradA)"/>
+  <!-- Left swirl S-curve piping fold (under upper-left curl) -->
+  <path d="M 178,480 C 232,462 326,482 396,532 C 330,506 244,500 176,534 C 166,512 170,492 178,480 Z" fill="url(#L3_foldGradB)"/>
+  <!-- Left peak inner twist crease -->
+  <path d="M 244,404 C 282,422 332,456 382,504 C 336,472 284,454 242,454 C 228,434 232,414 244,404 Z" fill="url(#L3_foldGradB)"/>
+  <!-- Center puff plush underside shading -->
+  <path d="M 412,538 C 468,510 562,510 644,544 C 652,548 656,554 655,558 C 595,585 465,585 412,538 Z" fill="url(#L3_foldGradA)"/>
+  <!-- Middle swirl S-curve crease -->
+  <path d="M 486,396 C 460,428 432,474 416,522 C 446,486 500,456 568,458 C 534,434 504,414 486,396 Z" fill="url(#L3_foldGradB)"/>
+  <!-- Right puff underside shading -->
+  <path d="M 656,556 C 722,522 832,524 904,588 C 912,604 914,626 910,640 C 858,646 740,598 656,556 Z" fill="url(#L3_foldGradA)"/>
+  <!-- Right swirl fold separating right puff and tall peak -->
+  <path d="M 688,354 C 718,386 774,418 852,434 C 814,458 748,472 686,464 C 658,432 666,382 688,354 Z" fill="url(#L3_foldGradB)"/>
+  <!-- Subtle plush white crest highlights on the three front puffs -->
+  <path d="M 152,566 C 216,522 314,504 388,524 C 318,524 226,544 152,566 Z" fill="url(#L3_foldHighlight)"/>
+  <path d="M 442,508 C 498,468 584,468 634,514 C 578,492 504,492 442,508 Z" fill="url(#L3_foldHighlight)"/>
+  <path d="M 688,514 C 756,478 844,484 892,538 C 838,508 758,504 688,514 Z" fill="url(#L3_foldHighlight)"/>
+  </g>
+  <g id="04-paws">
+<defs>
+    <linearGradient id="L4_pawLeftGrad" x1="0.35" y1="0.05" x2="0.65" y2="0.98">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="58%" stop-color="#F5F2F7"/>
+      <stop offset="100%" stop-color="#C4C2D8"/>
+    </linearGradient>
+    <linearGradient id="L4_pawRightGrad" x1="0.35" y1="0.05" x2="0.65" y2="0.98">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="58%" stop-color="#F5F2F7"/>
+      <stop offset="100%" stop-color="#C0BED5"/>
+    </linearGradient>
+  </defs>
+  <path id="left-paw" d="M 142,798 C 142,744 184,710 232,716 C 246,718 256,724 263,731 C 272,728 284,734 289,745 C 298,747 308,756 310,770 C 316,792 314,818 304,840 C 290,868 252,882 214,880 C 168,876 142,844 142,798 Z" fill="url(#L4_pawLeftGrad)"/>
+  <path id="right-paw" d="M 880,800 C 880,746 838,714 790,720 C 776,722 766,728 759,735 C 750,732 738,738 733,749 C 724,751 714,760 712,774 C 706,796 708,822 718,842 C 732,870 770,884 808,882 C 854,878 880,846 880,800 Z" fill="url(#L4_pawRightGrad)"/>
+  </g>
+  <g id="05-face-expression">
+<defs>
+    <linearGradient id="L5_eyeGrad" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#4A2B29"/>
+      <stop offset="100%" stop-color="#6B443D"/>
+    </linearGradient>
+    <linearGradient id="L5_blushLeftGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#EDA8A0" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#E79C95" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="L5_blushRightGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#DE958F" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#D48D88" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="L5_tongueGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#F08A8F"/>
+      <stop offset="100%" stop-color="#DC6E76"/>
+    </linearGradient>
+  </defs>
+  <path id="blush-left" d="M 276.00,728.00 A 46.00,22.00 0 1 0 368.00,728.00 A 46.00,22.00 0 1 0 276.00,728.00 Z" fill="url(#L5_blushLeftGrad)"/>
+  <path id="blush-right" d="M 663.00,726.00 A 46.00,22.00 0 1 0 755.00,726.00 A 46.00,22.00 0 1 0 663.00,726.00 Z" fill="url(#L5_blushRightGrad)"/>
+  <path id="eye-left" d="M 363.00,661.00 A 28.00,44.00 0 1 0 419.00,661.00 A 28.00,44.00 0 1 0 363.00,661.00 Z" fill="url(#L5_eyeGrad)"/>
+  <path id="eye-right" d="M 616.00,661.00 A 28.00,44.00 0 1 0 672.00,661.00 A 28.00,44.00 0 1 0 616.00,661.00 Z" fill="url(#L5_eyeGrad)"/>
+  <path id="mouth-cavity" d="M 472,695 C 482,690 496,704 517,710 C 538,704 552,690 562,695 C 565,712 560,728 548,742 C 538,727 528,722 517,722 C 506,722 496,727 486,742 C 474,728 469,712 472,695 Z" fill="#5D3033"/>
+  <path id="tongue" d="M 486,742 C 496,727 506,722 517,722 C 528,722 538,727 548,742 C 539,758 529,764 517,764 C 505,764 495,758 486,742 Z" fill="url(#L5_tongueGrad)"/>
+  </g>
+  <g id="06-sparks-and-glints">
+<path id="spark-lower" d="M 127.54,269.26 L 200.63,301.80 A 17.00,17.00 0 0 0 214.46,270.74 L 141.37,238.20 A 17.00,17.00 0 0 0 127.54,269.26 Z" fill="#FCFBFD"/>
+  <path id="spark-middle" d="M 159.82,171.07 L 221.39,249.87 A 17.00,17.00 0 0 0 248.18,228.93 L 186.61,150.13 A 17.00,17.00 0 0 0 159.82,171.07 Z" fill="#FCFBFD"/>
+  <path id="spark-upper" d="M 278.30,138.40 L 284.88,201.05 A 16.50,16.50 0 0 0 317.70,197.60 L 311.12,134.95 A 16.50,16.50 0 0 0 278.30,138.40 Z" fill="#FCFBFD"/>
+  <path id="glint-left" d="M 373.50,641.00 A 10.50,13.50 0 1 0 394.50,641.00 A 10.50,13.50 0 1 0 373.50,641.00 Z" fill="#FCFBFD"/>
+  <path id="glint-right" d="M 625.50,641.00 A 10.50,13.50 0 1 0 646.50,641.00 A 10.50,13.50 0 1 0 625.50,641.00 Z" fill="#FCFBFD"/>
+  <path id="glint-left-sub" d="M 396.00,678.00 A 5.00,5.50 0 1 0 406.00,678.00 A 5.00,5.50 0 1 0 396.00,678.00 Z" fill="#FCFBFD" opacity="0.72"/>
+  <path id="glint-right-sub" d="M 648.00,678.00 A 5.00,5.50 0 1 0 658.00,678.00 A 5.00,5.50 0 1 0 648.00,678.00 Z" fill="#FCFBFD" opacity="0.72"/>
+  </g>
+</svg>

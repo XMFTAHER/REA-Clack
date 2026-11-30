@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+
+  <linearGradient id="armLGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0%" stop-color="#E7AC82"/>
+    <stop offset="55%" stop-color="#D79972"/>
+    <stop offset="100%" stop-color="#B97B5B"/>
+  </linearGradient>
+        
+</defs>
+
+  <path d="M 172,762 C 168,740 194,728 222,742 C 246,754 256,782 246,804 C 236,822 208,822 190,806 C 178,794 174,776 172,762 Z" fill="url(#armLGrad)"/>
+        
+</svg>

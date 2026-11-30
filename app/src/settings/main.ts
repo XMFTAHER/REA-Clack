@@ -1,33 +1,25 @@
-// 设置窗口入口:拉取状态 → 渲染面板 → 订阅广播
-import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
-import { SettingsPanel } from "./panel";
-import type { PanelStatus, Settings } from "../types/protocol";
+// 设置窗口装配入口(Composition Root):
+// 唯一允许同时导入 adapters、activities 与 presentation 完成依赖装配的入口。
+
+import { PreviewSettingsAdapter } from "../adapters/previewPetAdapter";
+import { isTauriEnvironment, TauriSettingsAdapter } from "../adapters/tauriPetAdapter";
+import { SettingsActivity } from "../activities/settingsActivity";
+import { SettingsView } from "../presentation/settingsView";
 import "../style.css";
-import "./panel.css";
+import "../presentation/settings.css";
 
-const root = document.querySelector("#app") as HTMLElement;
+const root = document.querySelector<HTMLElement>("#app");
+if (!root) throw new Error("#app 不存在");
 
-const panel = new SettingsPanel(root, {
-  update: (patch) => invoke<Settings>("update_settings", { patch }),
-  quit: () => void invoke("quit_app"),
-  resetPosition: () => invoke("reset_position"),
-  close: () => void invoke("plugin:window|close", { label: "settings" }).catch(() => invoke("plugin:window|close", {})),
+const gateway = isTauriEnvironment() ? new TauriSettingsAdapter() : new PreviewSettingsAdapter();
+const activity = new SettingsActivity(gateway);
+const view = new SettingsView(root, activity);
+
+void activity.load().then(() => {
+  root.focus();
 });
 
-async function boot(): Promise<void> {
-  const state = await invoke<{ settings: Settings; version: string }>("get_settings_state");
-  panel.setSettings(state.settings);
-  const unlisten = await listen<Settings>("pet-settings", (e) => panel.setSettings(e.payload));
-  const unlistenStatus = await listen<PanelStatus>("panel-status", (e) => panel.setStatus(e.payload));
-  window.addEventListener("beforeunload", () => {
-    unlisten();
-    unlistenStatus();
-  });
-  root.focus();
-}
-
-boot().catch((err) => {
-  console.error(err);
-  panel.toast("设置加载失败,请重试");
+window.addEventListener("beforeunload", () => {
+  view.dispose();
+  activity.dispose();
 });

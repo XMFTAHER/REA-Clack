@@ -7,9 +7,9 @@ import {
   projectKeyPoint,
   KEYCAPS,
   KEYBOARD_RECT,
-} from "../src/scene/layout";
-import { DEFAULT_SETTINGS, mergeSettings } from "../src/settings/defaults";
-import { defaultPose, poseMode } from "../src/animation/pose";
+} from "../src/abilities/scene/layout";
+import { DEFAULT_SETTINGS, mergeSettings } from "../src/types/settings";
+import { defaultPose, poseMode } from "../src/abilities/pose/pose";
 
 describe("键盘布局", () => {
   it("生成 5 行键位,含方向键拆分", () => {
@@ -65,6 +65,17 @@ describe("设置合并", () => {
   it("类型不符回落默认", () => {
     const s = mergeSettings(DEFAULT_SETTINGS, { paused: "yes" } as never);
     expect(s.paused).toBe(false);
+  });
+
+  it("音量字段拒绝非整数并保留同补丁中的合法字段", () => {
+    const s = mergeSettings(DEFAULT_SETTINGS, { paused: true, keyboardVolume: 50.5, mouseVolume: 80.2 });
+    expect(s.paused).toBe(true);
+    expect(s.keyboardVolume).toBe(50);
+    expect(s.mouseVolume).toBe(50);
+
+    const s2 = mergeSettings(DEFAULT_SETTINGS, { keyboardVolume: 75, mouseVolume: 120 });
+    expect(s2.keyboardVolume).toBe(75);
+    expect(s2.mouseVolume).toBe(100);
   });
 });
 

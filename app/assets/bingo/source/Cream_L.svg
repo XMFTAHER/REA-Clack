@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+
+  <linearGradient id="creamLBase" x1="0.25" y1="0.05" x2="0.72" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="56%" stop-color="#FAF7FA"/>
+    <stop offset="86%" stop-color="#EDE4F0"/>
+    <stop offset="100%" stop-color="#D7CBE0"/>
+  </linearGradient>
+  <linearGradient id="creamLFold" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0%" stop-color="#E7DCEB" stop-opacity="0.32"/>
+    <stop offset="100%" stop-color="#C8BBD4" stop-opacity="0.62"/>
+  </linearGradient>
+  <linearGradient id="creamLSpec" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="creamBlurL" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="7"/>
+  </filter>
+  <clipPath id="creamLClip">
+    <path d="M 102,630 C 86,582 114,512 178,478 C 178,446 212,416 242,400 C 254,316 344,244 446,230 C 424,286 430,350 482,396 C 492,438 486,496 446,538 C 398,568 310,602 222,626 C 156,642 118,644 102,630 Z"/>
+  </clipPath>
+        
+</defs>
+
+  <g clip-path="url(#creamLClip)">
+    <path d="M 102,630 C 86,582 114,512 178,478 C 178,446 212,416 242,400 C 254,316 344,244 446,230 C 424,286 430,350 482,396 C 492,438 486,496 446,538 C 398,568 310,602 222,626 C 156,642 118,644 102,630 Z" fill="url(#creamLBase)"/>
+    <!-- Bottom plush shading -->
+    <path d="M 96,620 C 132,576 238,530 412,530 C 446,530 462,544 444,560 C 350,612 150,656 96,620 Z" fill="url(#creamLFold)" filter="url(#creamBlurL)"/>
+    <!-- Swirl S-curve creases -->
+    <path d="M 176,478 C 236,460 338,482 418,534 C 344,504 246,498 174,534 C 164,512 168,492 176,478 Z" fill="url(#creamLFold)" filter="url(#creamBlurL)"/>
+    <path d="M 244,402 C 284,420 342,456 394,506 C 342,472 288,452 242,452 C 228,434 232,414 244,402 Z" fill="url(#creamLFold)" filter="url(#creamBlurL)"/>
+    <!-- Soft clay rim specular highlights -->
+    <path d="M 152,566 C 216,520 318,504 398,526 C 324,524 228,544 152,566 Z" fill="url(#creamLSpec)" filter="url(#creamBlurL)"/>
+    <path d="M 262,388 C 292,318 358,266 424,246 C 378,282 326,336 296,396 Z" fill="url(#creamLSpec)" filter="url(#creamBlurL)"/>
+  </g>
+        
+</svg>

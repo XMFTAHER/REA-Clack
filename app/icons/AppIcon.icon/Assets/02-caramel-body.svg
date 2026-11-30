@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="caramelBody" cx="0.34" cy="0.34" r="0.75" fx="0.28" fy="0.28">
+      <stop offset="0%" stop-color="#F6C59F"/>
+      <stop offset="45%" stop-color="#E4A77D"/>
+      <stop offset="78%" stop-color="#C98761"/>
+      <stop offset="100%" stop-color="#9E654A"/>
+    </radialGradient>
+  </defs>
+  <path id="caramel-bun" d="M 100,628 C 145,650 325,585 405,540 C 465,585 595,585 655,558 C 740,598 860,648 912,642 C 932,685 930,775 882,825 C 825,882 700,886 512,886 C 324,886 198,882 140,825 C 90,775 86,685 100,628 Z" fill="url(#caramelBody)"/>
+</svg>

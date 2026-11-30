@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+
+  <linearGradient id="eyeSocketGradR" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#4A2B29"/>
+    <stop offset="55%" stop-color="#5B3732"/>
+    <stop offset="100%" stop-color="#6F473E"/>
+  </linearGradient>
+  <radialGradient id="eyeRimGlowR" cx="0.5" cy="0.88" r="0.45">
+    <stop offset="0%" stop-color="#9B6652" stop-opacity="0.55"/>
+    <stop offset="100%" stop-color="#6F473E" stop-opacity="0"/>
+  </radialGradient>
+            
+</defs>
+
+  <ellipse cx="644" cy="662" rx="30" ry="45" fill="url(#eyeSocketGradR)"/>
+  <ellipse cx="644" cy="670" rx="26" ry="34" fill="url(#eyeRimGlowR)"/>
+            
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="eyeGrad" x1="0.3" y1="0" x2="0.7" y2="1">
+      <stop offset="0%" stop-color="#4A2B29"/>
+      <stop offset="100%" stop-color="#6B443D"/>
+    </linearGradient>
+    <linearGradient id="blushLeftGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#EDA8A0" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#E79C95" stop-opacity="0.88"/>
+    </linearGradient>
+    <linearGradient id="blushRightGrad" x1="0" y1="0.5" x2="1" y2="0.5">
+      <stop offset="0%" stop-color="#DE958F" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#D48D88" stop-opacity="0.82"/>
+    </linearGradient>
+    <linearGradient id="tongueGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#F08A8F"/>
+      <stop offset="100%" stop-color="#DC6E76"/>
+    </linearGradient>
+  </defs>
+  <path id="blush-left" d="M 276.00,728.00 A 46.00,22.00 0 1 0 368.00,728.00 A 46.00,22.00 0 1 0 276.00,728.00 Z" fill="url(#blushLeftGrad)"/>
+  <path id="blush-right" d="M 663.00,726.00 A 46.00,22.00 0 1 0 755.00,726.00 A 46.00,22.00 0 1 0 663.00,726.00 Z" fill="url(#blushRightGrad)"/>
+  <path id="eye-left" d="M 363.00,661.00 A 28.00,44.00 0 1 0 419.00,661.00 A 28.00,44.00 0 1 0 363.00,661.00 Z" fill="url(#eyeGrad)"/>
+  <path id="eye-right" d="M 616.00,661.00 A 28.00,44.00 0 1 0 672.00,661.00 A 28.00,44.00 0 1 0 616.00,661.00 Z" fill="url(#eyeGrad)"/>
+  <path id="mouth-cavity" d="M 472,695 C 482,690 496,704 517,710 C 538,704 552,690 562,695 C 565,712 560,728 548,742 C 538,727 528,722 517,722 C 506,722 496,727 486,742 C 474,728 469,712 472,695 Z" fill="#5D3033"/>
+  <path id="tongue" d="M 486,742 C 496,727 506,722 517,722 C 528,722 538,727 548,742 C 539,758 529,764 517,764 C 505,764 495,758 486,742 Z" fill="url(#tongueGrad)"/>
+</svg>

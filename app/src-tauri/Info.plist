@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
+	<key>NSInputMonitoringUsageDescription</key>
+	<string>REA Clack Pet 需要“输入监控”权限以在本地实时响应你的键盘与鼠标操作，键鼠事件仅保留在内存中且不会上传。</string>
+</dict>
+</plist>

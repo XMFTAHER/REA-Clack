@@ -9,8 +9,12 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
+    "arch:check": "node scripts/arch-check.mjs",
     "test": "vitest run",
-    "tauri": "tauri"
+    "verify": "npm run typecheck && npm run lint && npm run arch:check && npm test && npm run build",
+    "tauri": "tauri",
+    "setup:macos-signing": "bash scripts/setup-macos-signing.sh",
+    "build:macos": "bash scripts/build-macos.sh"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.9.0"

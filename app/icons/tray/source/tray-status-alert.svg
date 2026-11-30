@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+
+  <radialGradient id="trayBunGrad" cx="0.36" cy="0.34" r="0.72" fx="0.30" fy="0.28">
+    <stop offset="0%" stop-color="#FAD0AB"/>
+    <stop offset="38%" stop-color="#EBAC81"/>
+    <stop offset="76%" stop-color="#C9855E"/>
+    <stop offset="100%" stop-color="#965B40"/>
+  </radialGradient>
+  <linearGradient id="trayCreamGrad" x1="0.28" y1="0.04" x2="0.72" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="58%" stop-color="#F8F5FA"/>
+    <stop offset="100%" stop-color="#DDD2E5"/>
+  </linearGradient>
+  <linearGradient id="trayFoldGrad" x1="0.2" y1="0.1" x2="0.8" y2="0.95">
+    <stop offset="0%" stop-color="#E6DAE9" stop-opacity="0.38"/>
+    <stop offset="100%" stop-color="#BFB0CE" stop-opacity="0.72"/>
+  </linearGradient>
+  <linearGradient id="trayPawGrad" x1="0.35" y1="0.05" x2="0.65" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="56%" stop-color="#F4F1F8"/>
+    <stop offset="100%" stop-color="#BEBCD4"/>
+  </linearGradient>
+  <linearGradient id="trayTongueGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+    <stop offset="0%" stop-color="#FF969C"/>
+    <stop offset="100%" stop-color="#DC6570"/>
+  </linearGradient>
+  <filter id="trayDropShadow" x="-15%" y="-15%" width="130%" height="135%">
+    <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#1E100A" flood-opacity="0.28"/>
+  </filter>
+
+</defs>
+
+  <g filter="url(#trayDropShadow)">
+    <g transform="translate(-12.8 -24.0) scale(0.275)">
+      <!-- Caramel bread body -->
+      <path d="M 96,630 C 102,570 155,472 512,468 C 869,472 922,570 928,630 C 942,728 918,805 868,846 C 806,892 678,894 512,894 C 346,894 218,892 156,846 C 106,805 82,728 96,630 Z" fill="url(#trayBunGrad)"/>
+      <!-- Subtle soft rim contrast under cream -->
+      <path d="M 94,622 C 145,648 320,586 405,540 C 468,586 592,586 655,558 C 742,600 862,648 930,632 L 930,664 C 856,678 738,630 655,586 C 590,614 466,614 404,570 C 318,614 146,674 94,648 Z" fill="#6F3C2A" opacity="0.34"/>
+      <!-- Cream silhouette (3 distinct peaks) -->
+      <path d="M 100,628 C 86,580 112,515 178,480 C 178,448 212,418 242,402 C 252,320 342,248 446,232 C 424,288 430,352 486,396 C 535,342 602,296 668,274 C 652,312 658,342 688,354 C 748,292 818,232 868,188 C 886,258 880,356 854,432 C 908,454 934,515 918,572 C 922,604 920,626 912,642 C 860,648 740,598 655,558 C 595,585 465,585 405,540 C 325,585 145,650 100,628 Z" fill="url(#trayCreamGrad)"/>
+      <!-- Sculptural cream fold shading -->
+      <path d="M 106,620 C 134,580 236,534 388,534 C 400,534 405,537 405,540 C 325,585 152,644 106,620 Z" fill="url(#trayFoldGrad)"/>
+      <path d="M 178,480 C 232,462 326,482 396,532 C 330,506 244,500 176,534 C 166,512 170,492 178,480 Z" fill="url(#trayFoldGrad)"/>
+      <path d="M 486,396 C 460,428 432,474 416,522 C 446,486 500,456 568,458 C 534,434 504,414 486,396 Z" fill="url(#trayFoldGrad)"/>
+      <path d="M 688,354 C 718,386 774,418 852,434 C 814,458 748,472 686,464 C 658,432 666,382 688,354 Z" fill="url(#trayFoldGrad)"/>
+      <path d="M 656,556 C 722,522 832,524 904,588 C 912,604 914,626 910,640 C 858,646 740,598 656,556 Z" fill="url(#trayFoldGrad)"/>
+      <!-- Rosy blushes -->
+      <ellipse cx="322" cy="730" rx="50" ry="25" fill="#EA9088" opacity="0.82"/>
+      <ellipse cx="709" cy="728" rx="50" ry="25" fill="#E38880" opacity="0.82"/>
+      
+      <!-- Bold optical eyes for 16-24px legibility -->
+      <ellipse cx="388" cy="662" rx="34" ry="48" fill="#3D201E"/>
+      <ellipse cx="647" cy="662" rx="34" ry="48" fill="#3D201E"/>
+      <ellipse cx="378" cy="642" rx="13" ry="15" fill="#FFFFFF"/>
+      <ellipse cx="637" cy="642" rx="13" ry="15" fill="#FFFFFF"/>
+        
+      
+      <path d="M 486,722 Q 517,706 548,722" fill="none" stroke="#4E2528" stroke-width="14" stroke-linecap="round"/>
+        
+      <!-- Cute plump paws -->
+      <path d="M 142,798 C 142,744 184,710 232,716 C 246,718 256,724 263,731 C 272,728 284,734 289,745 C 298,747 308,756 310,770 C 316,792 314,818 304,840 C 290,868 252,882 214,880 C 168,876 142,844 142,798 Z" fill="url(#trayPawGrad)"/>
+      <path d="M 880,800 C 880,746 838,714 790,720 C 776,722 766,728 759,735 C 750,732 738,738 733,749 C 724,751 714,760 712,774 C 706,796 708,822 718,842 C 732,870 770,884 808,882 C 854,878 880,846 880,800 Z" fill="url(#trayPawGrad)"/>
+    </g>
+  </g>
+  
+  <g>
+    <path d="M 88,30 L 100,52" stroke="#F8C846" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 128,16 L 128,44" stroke="#F8C846" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 168,30 L 156,52" stroke="#F8C846" stroke-width="11" stroke-linecap="round"/>
+  </g>
+            
+    
+</svg>

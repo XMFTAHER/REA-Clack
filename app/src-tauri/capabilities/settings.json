@@ -1,0 +1,10 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings-window",
+  "description": "仅允许设置窗口执行关闭/隐藏（由后端 CloseRequested 拦截并转为隐藏保活）",
+  "windows": ["settings"],
+  "permissions": [
+    "core:window:allow-close",
+    "core:window:allow-hide"
+  ]
+}

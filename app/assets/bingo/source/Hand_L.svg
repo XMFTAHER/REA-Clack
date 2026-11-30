@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+
+  <linearGradient id="pawLGrad" x1="0.35" y1="0.05" x2="0.65" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="58%" stop-color="#F5F2F7"/>
+    <stop offset="100%" stop-color="#C4C2D8"/>
+  </linearGradient>
+  <radialGradient id="pawLSpec" cx="0.38" cy="0.28" r="0.45">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="pawAO" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="8"/>
+  </filter>
+        
+</defs>
+
+  <ellipse cx="228" cy="806" rx="88" ry="82" fill="#5D3324" opacity="0.18" filter="url(#pawAO)"/>
+  <path d="M 142,798 C 142,744 184,710 232,716 C 246,718 256,724 263,731 C 272,728 284,734 289,745 C 298,747 308,756 310,770 C 316,792 314,818 304,840 C 290,868 252,882 214,880 C 168,876 142,844 142,798 Z" fill="url(#pawLGrad)"/>
+  <ellipse cx="212" cy="766" rx="46" ry="34" fill="url(#pawLSpec)"/>
+        
+</svg>

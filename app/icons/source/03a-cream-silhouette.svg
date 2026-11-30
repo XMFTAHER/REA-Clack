@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="creamBase" x1="0.3" y1="0.05" x2="0.7" y2="0.98">
+      <stop offset="0%" stop-color="#FFFDFD"/>
+      <stop offset="55%" stop-color="#FAF7FA"/>
+      <stop offset="100%" stop-color="#EAE1EC"/>
+    </linearGradient>
+  </defs>
+  <path id="cream-crown" d="M 100,628 C 86,580 112,515 178,480 C 178,448 212,418 242,402 C 252,320 342,248 446,232 C 424,288 430,352 486,396 C 535,342 602,296 668,274 C 652,312 658,342 688,354 C 748,292 818,232 868,188 C 886,258 880,356 854,432 C 908,454 934,515 918,572 C 922,604 920,626 912,642 C 860,648 740,598 655,558 C 595,585 465,585 405,540 C 325,585 145,650 100,628 Z" fill="url(#creamBase)"/>
+</svg>

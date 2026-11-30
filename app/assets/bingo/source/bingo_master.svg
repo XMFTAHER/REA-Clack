@@ -1,0 +1,288 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<radialGradient id="groundShadowGrad" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0%" stop-color="#3E2218" stop-opacity="0.34"/>
+    <stop offset="55%" stop-color="#4A2A1D" stop-opacity="0.16"/>
+    <stop offset="100%" stop-color="#4A2A1D" stop-opacity="0"/>
+  </radialGradient>
+<radialGradient id="caramelBodyGrad" cx="0.36" cy="0.36" r="0.72" fx="0.30" fy="0.28">
+    <stop offset="0%" stop-color="#FAD0AB"/>
+    <stop offset="35%" stop-color="#EDB186"/>
+    <stop offset="72%" stop-color="#CD8B64"/>
+    <stop offset="100%" stop-color="#9A6146"/>
+  </radialGradient>
+  <linearGradient id="bunTopHighlight" x1="0.5" y1="0" x2="0.5" y2="1">
+    <stop offset="0%" stop-color="#FFE6CE" stop-opacity="0.82"/>
+    <stop offset="100%" stop-color="#FAD0AB" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="bunBellyGlow" cx="0.5" cy="0.65" r="0.5">
+    <stop offset="0%" stop-color="#FFDCC0" stop-opacity="0.48"/>
+    <stop offset="100%" stop-color="#E4A77D" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bunBottomAO" x1="0.5" y1="0" x2="0.5" y2="1">
+    <stop offset="0%" stop-color="#7B4532" stop-opacity="0"/>
+    <stop offset="100%" stop-color="#6B3A28" stop-opacity="0.56"/>
+  </linearGradient>
+  <linearGradient id="creamUnderAO" x1="0.5" y1="0" x2="0.5" y2="1">
+    <stop offset="0%" stop-color="#7D4632" stop-opacity="0.44"/>
+    <stop offset="100%" stop-color="#7D4632" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="softClayBlur" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="14"/>
+  </filter>
+  <filter id="tightClayBlur" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="7"/>
+  </filter>
+  <clipPath id="bunClip">
+    <path d="M 96,630 C 102,570 155,472 512,468 C 869,472 922,570 928,630 C 942,728 918,805 868,846 C 806,892 678,894 512,894 C 346,894 218,892 156,846 C 106,805 82,728 96,630 Z"/>
+  </clipPath>
+<linearGradient id="creamLBase" x1="0.25" y1="0.05" x2="0.72" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="56%" stop-color="#FAF7FA"/>
+    <stop offset="86%" stop-color="#EDE4F0"/>
+    <stop offset="100%" stop-color="#D7CBE0"/>
+  </linearGradient>
+  <linearGradient id="creamLFold" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0%" stop-color="#E7DCEB" stop-opacity="0.32"/>
+    <stop offset="100%" stop-color="#C8BBD4" stop-opacity="0.62"/>
+  </linearGradient>
+  <linearGradient id="creamLSpec" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="creamBlurL" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="7"/>
+  </filter>
+  <clipPath id="creamLClip">
+    <path d="M 102,630 C 86,582 114,512 178,478 C 178,446 212,416 242,400 C 254,316 344,244 446,230 C 424,286 430,350 482,396 C 492,438 486,496 446,538 C 398,568 310,602 222,626 C 156,642 118,644 102,630 Z"/>
+  </clipPath>
+<linearGradient id="creamRBase" x1="0.3" y1="0.05" x2="0.72" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="56%" stop-color="#FAF7FA"/>
+    <stop offset="86%" stop-color="#EDE4F0"/>
+    <stop offset="100%" stop-color="#D7CBE0"/>
+  </linearGradient>
+  <linearGradient id="creamRFold" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0%" stop-color="#E7DCEB" stop-opacity="0.34"/>
+    <stop offset="100%" stop-color="#C8BBD4" stop-opacity="0.64"/>
+  </linearGradient>
+  <linearGradient id="creamRSpec" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="creamBlurR" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="7"/>
+  </filter>
+  <clipPath id="creamRClip">
+    <path d="M 632,542 C 626,474 646,396 686,352 C 748,290 818,230 868,186 C 888,258 882,356 854,432 C 908,454 934,516 918,572 C 922,606 918,630 910,644 C 858,650 738,602 652,558 C 638,552 633,548 632,542 Z"/>
+  </clipPath>
+<linearGradient id="creamCBase" x1="0.3" y1="0.05" x2="0.7" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="56%" stop-color="#FAF7FA"/>
+    <stop offset="86%" stop-color="#EDE4F0"/>
+    <stop offset="100%" stop-color="#D7CBE0"/>
+  </linearGradient>
+  <linearGradient id="creamCFold" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0%" stop-color="#E7DCEB" stop-opacity="0.34"/>
+    <stop offset="100%" stop-color="#C8BBD4" stop-opacity="0.62"/>
+  </linearGradient>
+  <linearGradient id="creamCSpec" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="creamBlurC" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="7"/>
+  </filter>
+  <clipPath id="creamCClip">
+    <path d="M 392,534 C 392,478 430,424 478,388 C 524,334 596,290 668,272 C 652,310 658,342 688,360 C 704,412 698,496 664,554 C 602,590 462,590 392,534 Z"/>
+  </clipPath>
+<radialGradient id="cheekGradL" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0%" stop-color="#F29F97" stop-opacity="0.92"/>
+    <stop offset="65%" stop-color="#EC978F" stop-opacity="0.55"/>
+    <stop offset="100%" stop-color="#EC978F" stop-opacity="0"/>
+  </radialGradient>
+<radialGradient id="cheekGradR" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0%" stop-color="#EA978F" stop-opacity="0.90"/>
+    <stop offset="65%" stop-color="#E28E86" stop-opacity="0.52"/>
+    <stop offset="100%" stop-color="#E28E86" stop-opacity="0"/>
+  </radialGradient>
+<linearGradient id="eyeSocketGradL" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#4A2B29"/>
+    <stop offset="55%" stop-color="#5B3732"/>
+    <stop offset="100%" stop-color="#6F473E"/>
+  </linearGradient>
+  <radialGradient id="eyeRimGlowL" cx="0.5" cy="0.88" r="0.45">
+    <stop offset="0%" stop-color="#9B6652" stop-opacity="0.55"/>
+    <stop offset="100%" stop-color="#6F473E" stop-opacity="0"/>
+  </radialGradient>
+<radialGradient id="pupilCoreGradL" cx="0.48" cy="0.44" r="0.55">
+    <stop offset="0%" stop-color="#351B19"/>
+    <stop offset="70%" stop-color="#482725"/>
+    <stop offset="100%" stop-color="#5A342F" stop-opacity="0"/>
+  </radialGradient>
+<linearGradient id="eyeSocketGradR" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#4A2B29"/>
+    <stop offset="55%" stop-color="#5B3732"/>
+    <stop offset="100%" stop-color="#6F473E"/>
+  </linearGradient>
+  <radialGradient id="eyeRimGlowR" cx="0.5" cy="0.88" r="0.45">
+    <stop offset="0%" stop-color="#9B6652" stop-opacity="0.55"/>
+    <stop offset="100%" stop-color="#6F473E" stop-opacity="0"/>
+  </radialGradient>
+<radialGradient id="pupilCoreGradR" cx="0.48" cy="0.44" r="0.55">
+    <stop offset="0%" stop-color="#351B19"/>
+    <stop offset="70%" stop-color="#482725"/>
+    <stop offset="100%" stop-color="#5A342F" stop-opacity="0"/>
+  </radialGradient>
+<linearGradient id="tongueGrad" x1="0.5" y1="0" x2="0.5" y2="1">
+    <stop offset="0%" stop-color="#F6959A"/>
+    <stop offset="100%" stop-color="#DA6A73"/>
+  </linearGradient>
+<linearGradient id="armLGrad" x1="0.2" y1="0" x2="0.8" y2="1">
+    <stop offset="0%" stop-color="#E7AC82"/>
+    <stop offset="55%" stop-color="#D79972"/>
+    <stop offset="100%" stop-color="#B97B5B"/>
+  </linearGradient>
+<linearGradient id="armRGrad" x1="0.8" y1="0" x2="0.2" y2="1">
+    <stop offset="0%" stop-color="#E7AC82"/>
+    <stop offset="55%" stop-color="#D79972"/>
+    <stop offset="100%" stop-color="#B97B5B"/>
+  </linearGradient>
+<linearGradient id="pawLGrad" x1="0.35" y1="0.05" x2="0.65" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="58%" stop-color="#F5F2F7"/>
+    <stop offset="100%" stop-color="#C4C2D8"/>
+  </linearGradient>
+  <radialGradient id="pawLSpec" cx="0.38" cy="0.28" r="0.45">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="pawAO" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="8"/>
+  </filter>
+<linearGradient id="pawRGrad" x1="0.35" y1="0.05" x2="0.65" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="58%" stop-color="#F5F2F7"/>
+    <stop offset="100%" stop-color="#C0BED5"/>
+  </linearGradient>
+  <radialGradient id="pawRSpec" cx="0.38" cy="0.28" r="0.45">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="pawAOR" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="8"/>
+  </filter>
+</defs>
+  <g id="Shadow">
+<ellipse cx="512" cy="884" rx="345" ry="38" fill="url(#groundShadowGrad)"/>
+  </g>
+  <g id="Body">
+<g clip-path="url(#bunClip)">
+    <!-- Base baked bun silhouette (fully inpainted behind creams, tucked neatly at side shoulders) -->
+    <path d="M 96,630 C 102,570 155,472 512,468 C 869,472 922,570 928,630 C 942,728 918,805 868,846 C 806,892 678,894 512,894 C 346,894 218,892 156,846 C 106,805 82,728 96,630 Z" fill="url(#caramelBodyGrad)"/>
+    <!-- Subsurface warm belly bounce -->
+    <ellipse cx="512" cy="730" rx="310" ry="135" fill="url(#bunBellyGlow)" filter="url(#softClayBlur)"/>
+    <!-- Soft clay top rim specular -->
+    <ellipse cx="475" cy="548" rx="315" ry="74" fill="url(#bunTopHighlight)" filter="url(#softClayBlur)"/>
+    <!-- Toasted bottom shadow -->
+    <rect x="70" y="795" width="884" height="115" fill="url(#bunBottomAO)" filter="url(#softClayBlur)"/>
+    <!-- Soft contact AO under the cream crown contour -->
+    <path d="M 88,616 C 145,642 320,582 405,536 C 468,582 592,582 655,554 C 742,596 862,644 934,626 L 934,672 C 858,688 738,638 655,594 C 590,624 466,624 404,578 C 318,624 146,684 88,656 Z" fill="url(#creamUnderAO)" filter="url(#tightClayBlur)"/>
+    <!-- Crisp inner highlight along upper cheek rim -->
+    <path d="M 118,676 C 114,644 128,624 156,612" fill="none" stroke="#FFE8D4" stroke-width="6" stroke-linecap="round" opacity="0.45" filter="url(#tightClayBlur)"/>
+  </g>
+  </g>
+  <g id="Cream_L">
+<g clip-path="url(#creamLClip)">
+    <path d="M 102,630 C 86,582 114,512 178,478 C 178,446 212,416 242,400 C 254,316 344,244 446,230 C 424,286 430,350 482,396 C 492,438 486,496 446,538 C 398,568 310,602 222,626 C 156,642 118,644 102,630 Z" fill="url(#creamLBase)"/>
+    <!-- Bottom plush shading -->
+    <path d="M 96,620 C 132,576 238,530 412,530 C 446,530 462,544 444,560 C 350,612 150,656 96,620 Z" fill="url(#creamLFold)" filter="url(#creamBlurL)"/>
+    <!-- Swirl S-curve creases -->
+    <path d="M 176,478 C 236,460 338,482 418,534 C 344,504 246,498 174,534 C 164,512 168,492 176,478 Z" fill="url(#creamLFold)" filter="url(#creamBlurL)"/>
+    <path d="M 244,402 C 284,420 342,456 394,506 C 342,472 288,452 242,452 C 228,434 232,414 244,402 Z" fill="url(#creamLFold)" filter="url(#creamBlurL)"/>
+    <!-- Soft clay rim specular highlights -->
+    <path d="M 152,566 C 216,520 318,504 398,526 C 324,524 228,544 152,566 Z" fill="url(#creamLSpec)" filter="url(#creamBlurL)"/>
+    <path d="M 262,388 C 292,318 358,266 424,246 C 378,282 326,336 296,396 Z" fill="url(#creamLSpec)" filter="url(#creamBlurL)"/>
+  </g>
+  </g>
+  <g id="Cream_R">
+<g clip-path="url(#creamRClip)">
+    <path d="M 632,542 C 626,474 646,396 686,352 C 748,290 818,230 868,186 C 888,258 882,356 854,432 C 908,454 934,516 918,572 C 922,606 918,630 910,644 C 858,650 738,602 652,558 C 638,552 633,548 632,542 Z" fill="url(#creamRBase)"/>
+    <!-- Right underside plush shadow -->
+    <path d="M 642,552 C 718,518 836,522 908,588 C 916,606 916,628 910,642 C 856,648 738,600 642,552 Z" fill="url(#creamRFold)" filter="url(#creamBlurR)"/>
+    <!-- Swirl fold separating puff and tall peak -->
+    <path d="M 686,354 C 718,386 776,418 854,434 C 814,458 746,474 684,464 C 656,432 664,382 686,354 Z" fill="url(#creamRFold)" filter="url(#creamBlurR)"/>
+    <!-- Crest highlights -->
+    <path d="M 684,512 C 756,476 846,482 894,538 C 838,506 758,502 684,512 Z" fill="url(#creamRSpec)" filter="url(#creamBlurR)"/>
+    <path d="M 718,342 C 766,288 820,236 858,204 C 836,256 792,312 752,356 Z" fill="url(#creamRSpec)" filter="url(#creamBlurR)"/>
+  </g>
+  </g>
+  <g id="Cream_C">
+<g clip-path="url(#creamCClip)">
+    <path d="M 392,534 C 392,478 430,424 478,388 C 524,334 596,290 668,272 C 652,310 658,342 688,360 C 704,412 698,496 664,554 C 602,590 462,590 392,534 Z" fill="url(#creamCBase)"/>
+    <!-- Underside plush fold -->
+    <path d="M 400,536 C 464,508 566,508 654,544 C 664,552 664,564 654,570 C 594,598 460,596 400,536 Z" fill="url(#creamCFold)" filter="url(#creamBlurC)"/>
+    <!-- Center swirl S-curve crease -->
+    <path d="M 484,394 C 456,426 426,474 410,524 C 444,484 504,454 576,458 C 538,432 504,412 484,394 Z" fill="url(#creamCFold)" filter="url(#creamBlurC)"/>
+    <!-- Soft clay highlight -->
+    <path d="M 438,504 C 496,464 588,466 644,514 C 584,490 504,490 438,504 Z" fill="url(#creamCSpec)" filter="url(#creamBlurC)"/>
+    <path d="M 508,378 C 546,336 600,302 648,284 C 612,316 566,352 530,388 Z" fill="url(#creamCSpec)" filter="url(#creamBlurC)"/>
+  </g>
+  </g>
+  <g id="Cheek_L">
+<ellipse cx="322" cy="730" rx="54" ry="28" fill="url(#cheekGradL)"/>
+  </g>
+  <g id="Cheek_R">
+<ellipse cx="709" cy="728" rx="54" ry="28" fill="url(#cheekGradR)"/>
+  </g>
+  <g id="Eye_L">
+<ellipse cx="391" cy="662" rx="30" ry="45" fill="url(#eyeSocketGradL)"/>
+  <ellipse cx="391" cy="670" rx="26" ry="34" fill="url(#eyeRimGlowL)"/>
+  </g>
+  <g id="Pupil_L">
+<ellipse cx="391" cy="664" rx="22" ry="34" fill="url(#pupilCoreGradL)"/>
+  <ellipse cx="384" cy="643" rx="10.5" ry="13.5" fill="#FFFDFD"/>
+  <ellipse cx="400" cy="680" rx="5.2" ry="5.8" fill="#FFFDFD" opacity="0.78"/>
+  </g>
+  <g id="Eyelid_L" opacity="0">
+<path d="M 359,664 Q 391,684 423,664" fill="none" stroke="#4D2D29" stroke-width="11" stroke-linecap="round"/>
+  <path d="M 363,660 Q 391,676 419,660" fill="none" stroke="#7A4B3D" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <g id="Eye_R">
+<ellipse cx="644" cy="662" rx="30" ry="45" fill="url(#eyeSocketGradR)"/>
+  <ellipse cx="644" cy="670" rx="26" ry="34" fill="url(#eyeRimGlowR)"/>
+  </g>
+  <g id="Pupil_R">
+<ellipse cx="644" cy="664" rx="22" ry="34" fill="url(#pupilCoreGradR)"/>
+  <ellipse cx="637" cy="643" rx="10.5" ry="13.5" fill="#FFFDFD"/>
+  <ellipse cx="653" cy="680" rx="5.2" ry="5.8" fill="#FFFDFD" opacity="0.78"/>
+  </g>
+  <g id="Eyelid_R" opacity="0">
+<path d="M 612,664 Q 644,684 676,664" fill="none" stroke="#4D2D29" stroke-width="11" stroke-linecap="round"/>
+  <path d="M 616,660 Q 644,676 672,660" fill="none" stroke="#7A4B3D" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+  </g>
+  <g id="Mouth_Closed" opacity="0">
+<path d="M 475,708 Q 496,732 517,708 Q 538,732 559,708" fill="none" stroke="#532D2B" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g id="Mouth">
+<path d="M 472,695 C 484,690 498,704 517,710 C 536,704 550,690 562,695 C 566,714 560,732 548,745 C 538,730 528,724 517,724 C 506,724 496,730 486,745 C 474,732 468,714 472,695 Z" fill="#5D3033"/>
+  <path d="M 486,745 C 496,730 506,724 517,724 C 528,724 538,730 548,745 C 539,762 529,768 517,768 C 505,768 495,762 486,745 Z" fill="url(#tongueGrad)"/>
+  <ellipse cx="517" cy="738" rx="14" ry="5" fill="#FFBEC2" opacity="0.42"/>
+  </g>
+  <g id="Arm_L">
+<path d="M 172,762 C 168,740 194,728 222,742 C 246,754 256,782 246,804 C 236,822 208,822 190,806 C 178,794 174,776 172,762 Z" fill="url(#armLGrad)"/>
+  </g>
+  <g id="Arm_R">
+<path d="M 852,762 C 856,740 830,728 802,742 C 778,754 768,782 778,804 C 788,822 816,822 834,806 C 846,794 850,776 852,762 Z" fill="url(#armRGrad)"/>
+  </g>
+  <g id="Hand_L">
+<ellipse cx="228" cy="806" rx="88" ry="82" fill="#5D3324" opacity="0.18" filter="url(#pawAO)"/>
+  <path d="M 142,798 C 142,744 184,710 232,716 C 246,718 256,724 263,731 C 272,728 284,734 289,745 C 298,747 308,756 310,770 C 316,792 314,818 304,840 C 290,868 252,882 214,880 C 168,876 142,844 142,798 Z" fill="url(#pawLGrad)"/>
+  <ellipse cx="212" cy="766" rx="46" ry="34" fill="url(#pawLSpec)"/>
+  </g>
+  <g id="Hand_R">
+<ellipse cx="794" cy="808" rx="88" ry="82" fill="#5D3324" opacity="0.18" filter="url(#pawAOR)"/>
+  <path d="M 880,800 C 880,746 838,714 790,720 C 776,722 766,728 759,735 C 750,732 738,738 733,749 C 724,751 714,760 712,774 C 706,796 708,822 718,842 C 732,870 770,884 808,882 C 854,878 880,846 880,800 Z" fill="url(#pawRGrad)"/>
+  <ellipse cx="810" cy="768" rx="46" ry="34" fill="url(#pawRSpec)"/>
+  </g>
+</svg>

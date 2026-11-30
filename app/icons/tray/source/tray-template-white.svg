@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+
+
+  <g transform="translate(-12.8 -22.0) scale(0.275)">
+    <!-- Solid cream crown silhouette -->
+    <path d="M 96,626 C 82,578 110,510 176,476 C 178,444 212,414 242,398 C 254,316 344,244 448,228 C 426,284 432,348 486,394 C 536,340 604,294 670,272 C 654,310 660,342 690,354 C 750,292 820,232 870,186 C 890,256 882,354 856,430 C 910,452 938,512 920,570 C 926,602 924,624 914,642 C 862,648 740,596 655,556 C 595,585 465,585 405,538 C 325,585 145,648 100,628 Z" fill="#FFFFFF"/>
+    <!-- Bold rounded bun outline with open face cavity -->
+    <path d="M 114,648 C 102,732 126,804 176,842 C 232,882 346,884 512,884 C 678,884 792,882 848,842 C 898,804 922,732 910,648" fill="none" stroke="#FFFFFF" stroke-width="52" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Eyes & cute mouth -->
+    <ellipse cx="386" cy="686" rx="34" ry="42" fill="#FFFFFF"/>
+    <ellipse cx="648" cy="686" rx="34" ry="42" fill="#FFFFFF"/>
+    <path d="M 468,742 Q 492,768 517,738 Q 542,768 566,742" fill="none" stroke="#FFFFFF" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Bold rounded bottom paw silhouettes -->
+    <circle cx="222" cy="816" r="78" fill="#FFFFFF"/>
+    <circle cx="802" cy="816" r="78" fill="#FFFFFF"/>
+  </g>
+    
+</svg>

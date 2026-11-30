@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+
+  <radialGradient id="cheekGradL" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0%" stop-color="#F29F97" stop-opacity="0.92"/>
+    <stop offset="65%" stop-color="#EC978F" stop-opacity="0.55"/>
+    <stop offset="100%" stop-color="#EC978F" stop-opacity="0"/>
+  </radialGradient>
+        
+</defs>
+
+  <ellipse cx="322" cy="730" rx="54" ry="28" fill="url(#cheekGradL)"/>
+        
+</svg>

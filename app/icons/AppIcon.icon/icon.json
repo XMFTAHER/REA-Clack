@@ -1,0 +1,103 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "extended-srgb:0.72549,0.86667,1.00000,1.00000",
+      "extended-srgb:0.51373,0.69804,0.90196,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "06-sparks-and-glints.svg",
+          "name": "Sparks & Eye Glints"
+        },
+        {
+          "glass": false,
+          "image-name": "05-face-expression.svg",
+          "name": "Facial Expression"
+        }
+      ],
+      "name": "Facial Features & Sparks",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.16
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "04-paws.svg",
+          "name": "Plump Paws"
+        }
+      ],
+      "lighting": "individual",
+      "name": "Paws",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.42
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": false,
+          "image-name": "03b-cream-folds.svg",
+          "name": "Whipped Cream Folds"
+        },
+        {
+          "glass": true,
+          "image-name": "03a-cream-silhouette.svg",
+          "name": "Whipped Cream Silhouette"
+        }
+      ],
+      "lighting": "combined",
+      "name": "Whipped Cream Hair",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.44
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      }
+    },
+    {
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "02-caramel-body.svg",
+          "name": "Caramel Bun Body"
+        }
+      ],
+      "lighting": "combined",
+      "name": "Caramel Bun Body",
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.56
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": false,
+        "value": 0.0
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

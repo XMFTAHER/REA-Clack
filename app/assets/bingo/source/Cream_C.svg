@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+
+  <linearGradient id="creamCBase" x1="0.3" y1="0.05" x2="0.7" y2="0.98">
+    <stop offset="0%" stop-color="#FFFFFF"/>
+    <stop offset="56%" stop-color="#FAF7FA"/>
+    <stop offset="86%" stop-color="#EDE4F0"/>
+    <stop offset="100%" stop-color="#D7CBE0"/>
+  </linearGradient>
+  <linearGradient id="creamCFold" x1="0.15" y1="0" x2="0.85" y2="1">
+    <stop offset="0%" stop-color="#E7DCEB" stop-opacity="0.34"/>
+    <stop offset="100%" stop-color="#C8BBD4" stop-opacity="0.62"/>
+  </linearGradient>
+  <linearGradient id="creamCSpec" x1="0.3" y1="0" x2="0.7" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+    <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="creamBlurC" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur stdDeviation="7"/>
+  </filter>
+  <clipPath id="creamCClip">
+    <path d="M 392,534 C 392,478 430,424 478,388 C 524,334 596,290 668,272 C 652,310 658,342 688,360 C 704,412 698,496 664,554 C 602,590 462,590 392,534 Z"/>
+  </clipPath>
+        
+</defs>
+
+  <g clip-path="url(#creamCClip)">
+    <path d="M 392,534 C 392,478 430,424 478,388 C 524,334 596,290 668,272 C 652,310 658,342 688,360 C 704,412 698,496 664,554 C 602,590 462,590 392,534 Z" fill="url(#creamCBase)"/>
+    <!-- Underside plush fold -->
+    <path d="M 400,536 C 464,508 566,508 654,544 C 664,552 664,564 654,570 C 594,598 460,596 400,536 Z" fill="url(#creamCFold)" filter="url(#creamBlurC)"/>
+    <!-- Center swirl S-curve crease -->
+    <path d="M 484,394 C 456,426 426,474 410,524 C 444,484 504,454 576,458 C 538,432 504,412 484,394 Z" fill="url(#creamCFold)" filter="url(#creamBlurC)"/>
+    <!-- Soft clay highlight -->
+    <path d="M 438,504 C 496,464 588,466 644,514 C 584,490 504,490 438,504 Z" fill="url(#creamCSpec)" filter="url(#creamBlurC)"/>
+    <path d="M 508,378 C 546,336 600,302 648,284 C 612,316 566,352 530,388 Z" fill="url(#creamCSpec)" filter="url(#creamBlurC)"/>
+  </g>
+        
+</svg>
