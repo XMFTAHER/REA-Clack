@@ -43,11 +43,11 @@ pub(crate) struct TrayHealthPresentation {
 }
 
 /// 托盘菜单语义动作（隔离具体 Tauri 菜单 ID）
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum TrayAction {
     ToggleVisible,
     OpenSettings,
-    SelectBreed(&'static str),
+    SelectBreed(String),
     TogglePause,
     TogglePrivacy,
     ToggleClickThrough,

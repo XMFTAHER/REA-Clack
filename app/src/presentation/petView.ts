@@ -1,20 +1,30 @@
 // 主宠物视图 Presentation:
-// 负责主画布挂载、原生穿透恢复按钮 DOM、浏览器预览舞台 UI 渲染与用户操作绑定。
+// 负责主画布挂载、原生穿透恢复按钮 DOM、浏览器预览舞台 UI 动态渲染与用户操作绑定。
 // 严禁直接导入外部适配器或桌面运行时 SDK。
 
-import type { BingoStateName } from "../abilities/bingo/types";
-import type { PetSessionActivity, ViewportMetrics } from "../activities/petSessionActivity";
+import type { PetSessionActivity, PetStageInfo, ViewportMetrics } from "../activities/petSessionActivity";
+import type { PetPackSummary } from "../types/petManifest";
 import type { Breed } from "../types/protocol";
+
+function formatStateLabel(state: string): string {
+  if (!state) return state;
+  return state.charAt(0).toUpperCase() + state.slice(1);
+}
 
 export class PetView {
   readonly canvas: HTMLCanvasElement;
   private stage: HTMLElement | null = null;
-  private bingoBar: HTMLElement | null = null;
+  private breedButtonsEl: HTMLElement | null = null;
+  private stateBarEl: HTMLElement | null = null;
+  private stateBarLabelEl: HTMLElement | null = null;
+  private stateButtonsEl: HTMLElement | null = null;
   private wireCheck: HTMLInputElement | null = null;
   private recoveryEl: HTMLElement | null = null;
   private recoveryObserver: ResizeObserver | null = null;
   private cleanups: Array<() => void> = [];
   private activity: PetSessionActivity | null = null;
+  private renderedPackKey = "";
+  private renderedStateKey = "";
 
   constructor(
     private readonly root: HTMLElement,
@@ -32,25 +42,17 @@ export class PetView {
       document.body.classList.add("preview");
       this.root.innerHTML = `
         <div class="preview-shell">
-          <h1>REA Clack Pet <small>Bingo & 原版双猫预览</small></h1>
+          <h1>REA Clack Pet <small>通用桌宠引擎预览</small></h1>
           <div class="stage bg-checker" id="stage">
             <canvas id="pet" width="564" height="480"></canvas>
           </div>
-          <div class="demo-bar">
+          <div class="demo-bar" id="breed-bar">
             <span class="demo-label">切换角色:</span>
-            <button data-breed="bingo" class="is-active">Bingo（冰狗）</button>
-            <button data-breed="black">黑猫</button>
-            <button data-breed="siamese">暹罗猫</button>
+            <span class="demo-items" id="breed-buttons"></span>
           </div>
-          <div class="demo-bar" id="bingo-state-bar">
-            <span class="demo-label">Bingo 状态:</span>
-            <button data-state="idle">Idle</button>
-            <button data-state="happy">Happy</button>
-            <button data-state="wave">Wave</button>
-            <button data-state="thinking">Thinking</button>
-            <button data-state="talking">Talking</button>
-            <button data-state="surprised">Surprised</button>
-            <button data-state="sleep">Sleep</button>
+          <div class="demo-bar" id="state-bar">
+            <span class="demo-label" id="state-bar-label">角色状态:</span>
+            <span class="demo-items" id="state-buttons"></span>
           </div>
           <div class="demo-bar">
             <span class="demo-label">输入与背景:</span>
@@ -61,11 +63,14 @@ export class PetView {
             <button data-bg="light">浅色背景</button>
             <label class="wire-toggle"><input type="checkbox" id="toggle-wireframe" /> 骨骼网格调试</label>
           </div>
-          <p class="note">Bingo 与猫咪切换播放伸爪推走抢座动画，黑猫与暹罗猫保留对峙交接演出，以及在控制台调用 window.Bingo API。</p>
+          <p class="note">支持 Bingo、粉色小猪、经典双猫与任意导入的 .reapet 角色包切换演出，以及在控制台调用 window.Pet / window.Bingo API。</p>
         </div>`;
       this.canvas = this.root.querySelector<HTMLCanvasElement>("#pet")!;
       this.stage = this.root.querySelector<HTMLElement>("#stage");
-      this.bingoBar = this.root.querySelector<HTMLElement>("#bingo-state-bar");
+      this.breedButtonsEl = this.root.querySelector<HTMLElement>("#breed-buttons");
+      this.stateBarEl = this.root.querySelector<HTMLElement>("#state-bar");
+      this.stateBarLabelEl = this.root.querySelector<HTMLElement>("#state-bar-label");
+      this.stateButtonsEl = this.root.querySelector<HTMLElement>("#state-buttons");
       this.wireCheck = this.root.querySelector<HTMLInputElement>("#toggle-wireframe");
     }
   }
@@ -153,18 +158,21 @@ export class PetView {
     }) as EventListener);
 
     if (!this.isNative) {
-      for (const btn of this.root.querySelectorAll<HTMLButtonElement>("[data-breed]")) {
-        on(btn, "click", () => {
-          const breed = btn.dataset.breed as Breed;
+      if (this.breedButtonsEl) {
+        on(this.breedButtonsEl, "click", ((e: Event) => {
+          const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-breed]");
+          const breed = target?.dataset.breed;
+          if (!breed) return;
           activity.selectBreed(breed, true);
-          this.syncBreed(breed);
-        });
+        }) as EventListener);
       }
-      for (const btn of this.root.querySelectorAll<HTMLButtonElement>("[data-state]")) {
-        on(btn, "click", () => {
-          const state = btn.dataset.state as BingoStateName;
-          activity.setBingoState(state);
-        });
+      if (this.stateButtonsEl) {
+        on(this.stateButtonsEl, "click", ((e: Event) => {
+          const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>("[data-state]");
+          const state = target?.dataset.state;
+          if (!state || target.disabled) return;
+          activity.setPetState(state);
+        }) as EventListener);
       }
       for (const btn of this.root.querySelectorAll<HTMLButtonElement>("[data-demo]")) {
         on(btn, "click", () => {
@@ -180,25 +188,82 @@ export class PetView {
       }
       if (this.wireCheck) {
         on(this.wireCheck, "change", ((e: Event) => {
-          activity.setBingoDebugWireframe((e.target as HTMLInputElement).checked);
+          activity.setDebugWireframe((e.target as HTMLInputElement).checked);
         }) as EventListener);
       }
+      this.syncStage(activity.getStageInfo());
+    }
+  }
+
+  private renderBreedButtons(packs: PetPackSummary[], activeBreed: Breed): void {
+    if (!this.breedButtonsEl) return;
+    const key = packs.map((p) => `${p.id}:${p.name}`).join("|");
+    if (key !== this.renderedPackKey) {
+      this.renderedPackKey = key;
+      this.breedButtonsEl.replaceChildren();
+      for (const pack of packs) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.breed = pack.id;
+        btn.textContent = pack.name;
+        this.breedButtonsEl.appendChild(btn);
+      }
+    }
+    for (const b of this.breedButtonsEl.querySelectorAll<HTMLButtonElement>("[data-breed]")) {
+      b.classList.toggle("is-active", b.dataset.breed === activeBreed);
+    }
+  }
+
+  private renderStateButtons(info: PetStageInfo): void {
+    if (!this.stateButtonsEl || !this.stateBarEl) return;
+    const actor = info.actor;
+    const states = actor?.capabilities.states ?? [];
+    const imperative = typeof actor?.setState === "function" && states.length > 0;
+
+    if (this.stateBarLabelEl) {
+      this.stateBarLabelEl.textContent = actor ? `${actor.manifest.name} 状态:` : "角色状态:";
+    }
+    this.stateBarEl.classList.toggle("is-disabled", !imperative);
+
+    const stateKey = `${info.breed}|${imperative ? "1" : "0"}|${states.join(",")}`;
+    if (stateKey !== this.renderedStateKey) {
+      this.renderedStateKey = stateKey;
+      this.stateButtonsEl.replaceChildren();
+      for (const st of states) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.state = st;
+        btn.textContent = formatStateLabel(st);
+        btn.disabled = !imperative;
+        this.stateButtonsEl.appendChild(btn);
+      }
+    }
+  }
+
+  /** 根据最新宠物列表与活跃 Actor 能力刷新预览控制台 */
+  syncStage(info: PetStageInfo): void {
+    if (this.isNative) return;
+    const activeBreed = info.breed === "huangzongzi" ? "siamese" : info.breed;
+    this.renderBreedButtons(info.packs, activeBreed);
+    this.renderStateButtons(info);
+
+    const wireCapable = Boolean(info.actor?.capabilities.wireframeDebug);
+    if (this.wireCheck) {
+      this.wireCheck.disabled = !wireCapable;
+      if (!wireCapable) this.wireCheck.checked = false;
     }
   }
 
   syncBreed(breed: Breed): void {
     if (this.isNative) return;
+    const activeBreed = breed === "huangzongzi" ? "siamese" : breed;
+    if (this.activity) {
+      this.syncStage(this.activity.getStageInfo());
+      return;
+    }
     for (const b of this.root.querySelectorAll<HTMLButtonElement>("[data-breed]")) {
-      b.classList.toggle("is-active", b.dataset.breed === breed);
+      b.classList.toggle("is-active", b.dataset.breed === activeBreed);
     }
-    const onBingo = breed === "bingo";
-    if (this.bingoBar) {
-      this.bingoBar.classList.toggle("is-disabled", !onBingo);
-      for (const b of this.bingoBar.querySelectorAll<HTMLButtonElement>("button")) {
-        b.disabled = !onBingo;
-      }
-    }
-    if (this.wireCheck) this.wireCheck.disabled = !onBingo;
   }
 
   /** 测量并向会话同步穿透恢复按钮矩形 */

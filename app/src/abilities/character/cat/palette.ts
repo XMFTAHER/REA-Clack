@@ -9,6 +9,7 @@ export interface CatPalette {
   iris: string;
   whisker: string;
   tabby?: boolean;
+  stripe?: string;
   point?: string;
 }
 

@@ -51,6 +51,7 @@ export const HANDOVER_TIMELINE = {
 
 export interface WalkCat {
   breed: Breed;
+  palette?: CatPalette;
   x: number;
   y: number;
   settlingAtKeys?: boolean;
@@ -847,13 +848,28 @@ function morphingBody(ctx: CanvasRenderingContext2D, t: WalkCat, e: WalkFrame, p
 /** 四足猫合成(bs:1811) */
 export function drawWalkingCat(ctx: CanvasRenderingContext2D, e: WalkCat): void {
   const n = walkFrame(e);
-  const s = paletteOf(e.breed);
+  const s = e.palette ?? paletteOf(e.breed);
   const o = e.heading < 0 ? -1 : 1;
   ctx.save();
   ctx.translate(e.x, e.y);
   ctx.scale(o, 1);
   strokeLeg(ctx, e, s, n);
   const i = n.landingArms ? morphingBody(ctx, e, n, s) : standingBody(ctx, e, n, s);
+  if (s.tabby) {
+    ctx.save();
+    ctx.clip(i);
+    ctx.strokeStyle = s.stripe ?? s.edge;
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.globalAlpha *= 0.42;
+    for (const sx of [-26, -6, 14]) {
+      ctx.beginPath();
+      ctx.moveTo(sx, -112);
+      ctx.quadraticCurveTo(sx + 5, -96, sx + 1, -80);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   const r = { path: i, transform: ctx.getTransform() };
   ctx.translate(o * n.headX, n.headY);
   const a = (e.look < 0 ? -1 : 1) * o;
@@ -955,7 +971,12 @@ function groundShadow(ctx: CanvasRenderingContext2D, x: number, y: number): void
 }
 
 /** 背层:双猫阴影 + 剪裁 + 交接受体/离场猫(体+坐姿尾身) */
-export function drawHandoverBack(ctx: CanvasRenderingContext2D, J: HandoverFrame, pose: Pose): void {
+export function drawHandoverBack(
+  ctx: CanvasRenderingContext2D,
+  J: HandoverFrame,
+  pose: Pose,
+  getPalette?: (breed: Breed) => CatPalette,
+): void {
   ctx.save();
   const clip = new Path2D();
   clip.rect(J.leftEdge, -480, J.rightEdge - J.leftEdge, CANVAS_HEIGHT * 3);
@@ -967,22 +988,29 @@ export function drawHandoverBack(ctx: CanvasRenderingContext2D, J: HandoverFrame
   const cats = u && d && u.y > d.y ? [d, u] : [u, d];
   for (const f of cats) {
     if (!f) continue;
-    if (f.stand > 0) drawWalkingCat(ctx, f);
+    const pal = f.palette ?? getPalette?.(f.breed) ?? paletteOf(f.breed);
+    if (f.stand > 0) drawWalkingCat(ctx, { ...f, palette: pal });
     else {
       const blended = blendToEngine(f, pose);
-      drawSittingCatBack(ctx, blended, paletteOf(f.breed));
+      drawSittingCatBack(ctx, blended, pal);
     }
   }
   ctx.restore();
 }
 
 /** 前层:已落座猫的手臂与头(键盘/鼠标之上,原版 l && drawArm/nn) */
-export function drawHandoverFront(ctx: CanvasRenderingContext2D, J: HandoverFrame, pose: Pose): void {
+export function drawHandoverFront(
+  ctx: CanvasRenderingContext2D,
+  J: HandoverFrame,
+  pose: Pose,
+  getPalette?: (breed: Breed) => CatPalette,
+): void {
   for (const f of [J.resident, J.visitor]) {
     if (!f) continue;
     if (f.stand === 0) {
       const blended = blendToEngine(f, pose);
-      drawSittingCatFront(ctx, blended, paletteOf(f.breed));
+      const pal = f.palette ?? getPalette?.(f.breed) ?? paletteOf(f.breed);
+      drawSittingCatFront(ctx, blended, pal);
     }
   }
 }

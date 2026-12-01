@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "id": "pig",
+  "name": "粉色小猪",
+  "subtitle": "Live2D 骨骼网格",
+  "author": "REA-Clack",
+  "version": "1.0.0",
+  "rendererKind": "mesh-rig",
+  "avatar": "avatar.svg",
+  "assets": {
+    "rig": "rig.json",
+    "atlas": "atlas.json",
+    "atlasImage": "atlas.png",
+    "animations": "animations.json",
+    "walkingMeta": "walking/walking.json",
+    "walkingFrames": [
+      "walking/walk_01.png",
+      "walking/walk_02.png",
+      "walking/walk_03.png",
+      "walking/walk_04.png",
+      "walking/walk_05.png"
+    ]
+  },
+  "stageAlignment": {
+    "sourceSize": {
+      "w": 1024,
+      "h": 1024
+    },
+    "groundAnchor": {
+      "x": 512,
+      "y": 872
+    },
+    "targetWorldHeight": 270,
+    "assetToWorld": 0.31,
+    "worldAnchor": {
+      "x": 230,
+      "y": 335
+    },
+    "renderMargin": 320,
+    "providesOwnShadow": false
+  },
+  "capabilities": {
+    "pawIK": true,
+    "gazeTracking": true,
+    "mouthMode": "discrete",
+    "lipSync": true,
+    "dragPhysics": true,
+    "clickReactions": true,
+    "wireframeDebug": true,
+    "walkingSprite": true,
+    "states": [
+      "idle",
+      "hover",
+      "happy",
+      "wave",
+      "thinking",
+      "talking",
+      "surprised",
+      "sleep",
+      "dragging",
+      "landing"
+    ],
+    "expressions": [
+      "normal",
+      "typing",
+      "sleeping"
+    ],
+    "motions": [
+      "wave",
+      "happy",
+      "surprised",
+      "bounce",
+      "nod"
+    ]
+  },
+  "interactions": {
+    "hitZones": [
+      {
+        "id": "ear_l",
+        "bone": "Ear_Left",
+        "offset": {
+          "x": -45,
+          "y": 55
+        },
+        "rx": 105,
+        "ry": 95,
+        "space": "asset",
+        "action": "surprised",
+        "label": "左耳"
+      },
+      {
+        "id": "ear_r",
+        "bone": "Ear_Right",
+        "offset": {
+          "x": 45,
+          "y": 55
+        },
+        "rx": 105,
+        "ry": 95,
+        "space": "asset",
+        "action": "surprised",
+        "label": "右耳"
+      },
+      {
+        "id": "nose",
+        "bone": "Nose",
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "rx": 85,
+        "ry": 55,
+        "space": "asset",
+        "action": "happy",
+        "label": "猪鼻"
+      },
+      {
+        "id": "paw_l",
+        "bone": "Paw_Left",
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "rx": 68,
+        "ry": 52,
+        "space": "asset",
+        "action": "wave",
+        "label": "左爪"
+      },
+      {
+        "id": "paw_r",
+        "bone": "Paw_Right",
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "rx": 68,
+        "ry": 52,
+        "space": "asset",
+        "action": "wave",
+        "label": "右爪"
+      },
+      {
+        "id": "belly",
+        "bone": "Belly",
+        "offset": {
+          "x": 0,
+          "y": 0
+        },
+        "rx": 145,
+        "ry": 115,
+        "space": "asset",
+        "action": "bounce",
+        "label": "肚皮"
+      },
+      {
+        "id": "head",
+        "bone": "Head",
+        "offset": {
+          "x": 0,
+          "y": -195
+        },
+        "rx": 260,
+        "ry": 200,
+        "space": "asset",
+        "action": "happy",
+        "label": "头部"
+      },
+      {
+        "id": "body",
+        "bone": "Body",
+        "offset": {
+          "x": 0,
+          "y": 35
+        },
+        "rx": 240,
+        "ry": 175,
+        "space": "asset",
+        "action": "happy",
+        "label": "身体"
+      }
+    ],
+    "onDoubleClick": "wave",
+    "typingFallback": "bounce",
+    "pettingResponse": {
+      "param": "ParamTailAngle",
+      "base": 0,
+      "scale": 14,
+      "weight": 0.85
+    }
+  },
+  "handover": {
+    "style": "push-squish"
+  }
+}

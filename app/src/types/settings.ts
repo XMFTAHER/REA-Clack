@@ -1,5 +1,6 @@
 // 默认设置与纯补丁合并规则 —— 字段与默认值对齐协议契约
 
+import { isValidPetId } from "./petManifest";
 import type { PartialSettings, Settings } from "./protocol";
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -35,7 +36,6 @@ const RANGES: Record<string, { min: number; max: number }> = {
 const ENUMS: Record<string, string[]> = {
   keyboardTone: ["mx-clear", "mx-blue"],
   mouseTone: ["crisp", "g502"],
-  breed: ["bingo", "black", "siamese", "huangzongzi"],
 };
 
 const INTEGERS = new Set<keyof Settings>(["keyboardVolume", "mouseVolume"]);
@@ -60,7 +60,11 @@ export function sanitizeSettingsPatch(rawPatch: unknown): PartialSettings {
         (out as Record<string, unknown>)[key] = r ? Math.max(r.min, Math.min(r.max, v)) : v;
       }
     } else if (typeof def === "string") {
-      if (typeof v === "string" && (!ENUMS[key] || ENUMS[key]!.includes(v))) {
+      if (key === "breed") {
+        if (isValidPetId(v)) {
+          (out as Record<string, unknown>)[key] = v;
+        }
+      } else if (typeof v === "string" && (!ENUMS[key] || ENUMS[key]!.includes(v))) {
         (out as Record<string, unknown>)[key] = v;
       }
     }

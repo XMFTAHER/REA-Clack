@@ -3,7 +3,9 @@
 
 import { BrowserInputProvider } from "./adapters/inputAdapters";
 import { PreviewPetAdapter } from "./adapters/previewPetAdapter";
+import { PreviewPetPackAdapter } from "./adapters/previewPetPackAdapter";
 import { isTauriEnvironment, TauriPetAdapter } from "./adapters/tauriPetAdapter";
+import { TauriPetPackAdapter } from "./adapters/tauriPetPackAdapter";
 import { WebAudioSoundAdapter } from "./adapters/webAudioSoundAdapter";
 import { CharacterStage } from "./abilities/character/characterStage";
 import { PoseEngine } from "./abilities/pose/engine";
@@ -17,6 +19,7 @@ if (!root) throw new Error("#app 不存在");
 
 const isNative = isTauriEnvironment();
 const gateway = isNative ? new TauriPetAdapter() : new PreviewPetAdapter();
+const petPackGateway = isNative ? new TauriPetPackAdapter() : new PreviewPetPackAdapter();
 const view = new PetView(root, isNative);
 const characterStage = new CharacterStage();
 const renderer = new Renderer(
@@ -40,6 +43,7 @@ const engine = new PoseEngine({
 const activity = new PetSessionActivity({
   gateway,
   dragPort: gateway,
+  petPackGateway,
   inputProvider: new BrowserInputProvider(),
   sound: new WebAudioSoundAdapter(),
   renderer,
@@ -48,6 +52,7 @@ const activity = new PetSessionActivity({
   viewport: view.createViewportMetrics(),
   onRecoveryChange: (visible) => view.setRecoveryVisible(visible),
   onBreedChange: (breed) => view.syncBreed(breed),
+  onStageChange: (info) => view.syncStage(info),
 });
 
 view.bindSession(activity);

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+  <defs>
+    <radialGradient id="pigSkin" cx="0.45" cy="0.38" r="0.68">
+      <stop offset="0%" stop-color="#FFE0E6"/>
+      <stop offset="68%" stop-color="#FFC6D0"/>
+      <stop offset="100%" stop-color="#F7AEB9"/>
+    </radialGradient>
+  </defs>
+  <!-- Left & Right Ears -->
+  <path d="M18,22 C11,16 7,22 9,29 C10,33 14,34 18,30 Z" fill="#FBB9C5" stroke="#22191B" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M46,22 C53,16 57,22 55,29 C54,33 50,34 46,30 Z" fill="#FBB9C5" stroke="#22191B" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Head -->
+  <ellipse cx="32" cy="36" rx="20" ry="17.5" fill="url(#pigSkin)" stroke="#22191B" stroke-width="2.2"/>
+  <!-- Cheeks -->
+  <ellipse cx="18.5" cy="40.5" rx="4.2" ry="3.1" fill="#FF92A5" opacity="0.72"/>
+  <ellipse cx="45.5" cy="40.5" rx="4.2" ry="3.1" fill="#FF92A5" opacity="0.72"/>
+  <!-- Eyes -->
+  <circle cx="23.5" cy="34.5" r="2.3" fill="#1E1718"/>
+  <circle cx="40.5" cy="34.5" r="2.3" fill="#1E1718"/>
+  <circle cx="22.8" cy="33.7" r="0.75" fill="#FFF"/>
+  <circle cx="39.8" cy="33.7" r="0.75" fill="#FFF"/>
+  <!-- Snout -->
+  <ellipse cx="32" cy="39.5" rx="7.2" ry="4.9" fill="#F897A8" stroke="#22191B" stroke-width="2"/>
+  <ellipse cx="29.4" cy="39.5" rx="1.2" ry="1.7" fill="#22191B"/>
+  <ellipse cx="34.6" cy="39.5" rx="1.2" ry="1.7" fill="#22191B"/>
+  <!-- Little Hooves -->
+  <ellipse cx="22.5" cy="53.5" rx="4.2" ry="3.1" fill="#FFC6D0" stroke="#22191B" stroke-width="2"/>
+  <ellipse cx="41.5" cy="53.5" rx="4.2" ry="3.1" fill="#FFC6D0" stroke="#22191B" stroke-width="2"/>
+</svg>

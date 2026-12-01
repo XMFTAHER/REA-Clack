@@ -43,6 +43,11 @@ pub fn run() {
             commands::begin_drag,
             commands::reset_position,
             commands::reset_window_bounds,
+            commands::list_pet_packs,
+            commands::read_pet_pack,
+            commands::import_pet_pack,
+            commands::export_pet_pack,
+            commands::delete_pet_pack,
         ])
         .setup(|app| composition::bootstrap(app))
         .on_window_event(|window, event| match event {

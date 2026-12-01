@@ -29,8 +29,11 @@ export interface RenderOptions {
 export interface CharacterRenderLayer {
   setScale(scale: number): void;
   isHandoverActive(): boolean;
-  isUsingBingo(): boolean;
-  isBingoReady(): boolean;
+  providesOwnShadow?(): boolean;
+  /** @deprecated 请优先使用 providesOwnShadow() */
+  isUsingBingo?(): boolean;
+  /** @deprecated 请优先使用 providesOwnShadow() */
+  isBingoReady?(): boolean;
   drawBack(ctx: CanvasRenderingContext2D, pose: Pose): void;
   drawFront(ctx: CanvasRenderingContext2D, pose: Pose): void;
   hitRegions(pose: Pose): EllipseRegion[];
@@ -129,10 +132,13 @@ export class Renderer {
     ctx.lineJoin = "round";
     ctx.lineCap = "round";
 
-    // 1. 阴影层(Bingo 就绪后由其自身 Shadow 网格随弹跳/缩放动态渲染;猫咪使用固定地面投影)
+    // 1. 阴影层(自带 Shadow 网格的模型就绪后由自身动态渲染;其余角色使用固定地面投影)
     this.character.setScale(this.options.scale);
     drawShadow(ctx, { x: 230, y: 382, rx: 140, ry: 7, alpha: 0.1 });
-    if (!this.character.isHandoverActive() && !(this.character.isUsingBingo() && this.character.isBingoReady())) {
+    const ownShadow = this.character.providesOwnShadow
+      ? this.character.providesOwnShadow()
+      : Boolean(this.character.isUsingBingo?.() && this.character.isBingoReady?.());
+    if (!this.character.isHandoverActive() && !ownShadow) {
       drawShadow(ctx, { x: 230, y: 330, rx: 75, ry: 6, alpha: 0.23 });
     }
     if (pose.pointingDevice === "trackpad") {

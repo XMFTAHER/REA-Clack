@@ -1,0 +1,17 @@
+{
+  "name": "WALKING",
+  "fps": 10,
+  "loop": true,
+  "frameSize": {
+    "w": 512,
+    "h": 512
+  },
+  "groundLineY": 468,
+  "frames": [
+    "walk_01.png",
+    "walk_02.png",
+    "walk_03.png",
+    "walk_04.png",
+    "walk_05.png"
+  ]
+}

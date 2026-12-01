@@ -419,6 +419,23 @@ export function drawCatHead(
       ctx.restore();
     }
   }
+  if (palette.tabby) {
+    ctx.save();
+    ctx.clip(g);
+    ctx.strokeStyle = palette.stripe ?? palette.edge;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = "round";
+    ctx.globalAlpha *= 0.55;
+    const yawShift = Math.sin(pose.headYaw) * 18 * (1 - 0.35 * o);
+    ctx.beginPath();
+    ctx.moveTo(yawShift - 11, -24);
+    ctx.lineTo(yawShift - 5, -14);
+    ctx.lineTo(yawShift, -22);
+    ctx.lineTo(yawShift + 5, -14);
+    ctx.lineTo(yawShift + 11, -24);
+    ctx.stroke();
+    ctx.restore();
+  }
   ctx.restore();
 }
 
@@ -611,6 +628,24 @@ export function drawCatArm(ctx: CanvasRenderingContext2D, pose: Pose, side: "lef
 export function drawSittingCatBack(ctx: CanvasRenderingContext2D, pose: Pose, palette: CatPalette): void {
   drawCatTail(ctx, pose, palette);
   drawCatBody(ctx, pose, palette);
+  if (palette.tabby) {
+    ctx.save();
+    ctx.strokeStyle = palette.stripe ?? palette.edge;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = "round";
+    ctx.globalAlpha *= 0.45;
+    const bx = pose.trunk.x * 0.45;
+    const by = pose.trunk.y * 0.45 + pose.breath * 0.6;
+    for (const side of [-1, 1] as const) {
+      ctx.beginPath();
+      ctx.moveTo(231 + side * 40 + bx, 198 + by);
+      ctx.quadraticCurveTo(231 + side * 52 + bx, 206 + by, 231 + side * 46 + bx, 214 + by);
+      ctx.moveTo(231 + side * 44 + bx, 232 + by);
+      ctx.quadraticCurveTo(231 + side * 56 + bx, 240 + by, 231 + side * 48 + bx, 248 + by);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 /** 前层:双臂 + 头(键盘/鼠标之上) */

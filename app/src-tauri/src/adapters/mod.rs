@@ -1,3 +1,4 @@
+pub(crate) mod fs_pet_pack_store;
 pub(crate) mod fs_settings_store;
 #[cfg(target_os = "macos")]
 pub(crate) mod macos;

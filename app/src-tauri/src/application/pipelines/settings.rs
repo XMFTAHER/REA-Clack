@@ -10,9 +10,11 @@ use crate::application::abilities::settings::{
 use crate::application::abilities::tray::parse_tray_status;
 use crate::domain::error::AppError;
 use crate::domain::input::{CapabilityState, InputCapability, InputFrame};
+use crate::domain::pet_pack::{is_builtin_pet_id, is_valid_pet_id};
 use crate::domain::settings::{Settings, VersionedSettings, APP_VERSION};
 use crate::providers::{
-    InputPermissionGateway, SettingsNotifier, SettingsStore, TrayGateway, WindowController,
+    InputPermissionGateway, PetPackStore, SettingsNotifier, SettingsStore, TrayGateway,
+    WindowController,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -25,13 +27,14 @@ pub(crate) struct AppStateSnapshot {
 
 pub(crate) struct SettingsPipeline {
     settings_state: Arc<Mutex<Settings>>,
-    sync_lock: Mutex<()>,
+    persist_lock: Mutex<()>,
     revision: AtomicU64,
     pending_broadcast_resync: AtomicBool,
     pending_window_resync: AtomicBool,
     pending_input_resync: AtomicBool,
     pending_tray_resync: AtomicBool,
     store: Arc<dyn SettingsStore>,
+    pack_store: Option<Arc<dyn PetPackStore>>,
     notifier: Arc<dyn SettingsNotifier>,
     window: Arc<dyn WindowController>,
     tray: Arc<dyn TrayGateway>,
@@ -49,18 +52,24 @@ impl SettingsPipeline {
     ) -> Self {
         Self {
             settings_state,
-            sync_lock: Mutex::new(()),
+            persist_lock: Mutex::new(()),
             revision: AtomicU64::new(1),
             pending_broadcast_resync: AtomicBool::new(false),
             pending_window_resync: AtomicBool::new(false),
             pending_input_resync: AtomicBool::new(false),
             pending_tray_resync: AtomicBool::new(false),
             store,
+            pack_store: None,
             notifier,
             window,
             tray,
             input_gateway,
         }
+    }
+
+    pub fn with_pet_pack_store(mut self, pack_store: Arc<dyn PetPackStore>) -> Self {
+        self.pack_store = Some(pack_store);
+        self
     }
 
     pub fn current_settings(&self) -> Settings {
@@ -86,7 +95,6 @@ impl SettingsPipeline {
 
     /// 应用启动时将已加载设置同步到窗口、输入、托盘与前端。
     pub fn apply_startup_settings(&self, settings: &Settings) {
-        let _sync_guard = self.sync_lock.lock().unwrap();
         let rev = self.revision.load(Ordering::Acquire);
         let versioned = VersionedSettings {
             settings: settings.clone(),
@@ -163,43 +171,103 @@ impl SettingsPipeline {
         }
     }
 
-    /// 统一设置更新管线：合并校验 → 持久化 → 提交内存态与单调版本 → 广播与四路独立本地应用。
-    /// 同值重试时仅重跑此前未确认成功的副作用，避免误伤已成功的输入/窗口状态。
+    /// 统一设置更新管线：合并校验 → 持久化 → 提交内存态与单调版本 → 锁外广播与四路独立本地应用。
+    /// 绝不持有 `persist_lock` / `settings_state` 锁等待托盘/窗口/广播 I/O，避免与主线程托盘点击互相阻塞。
     pub fn update_settings(
         &self,
         patch: &serde_json::Value,
     ) -> Result<VersionedSettings, AppError> {
-        self.update_settings_with_status(patch)
+        self.update_settings_with_status(patch, false)
             .map(|(versioned, _)| versioned)
     }
 
     fn update_settings_with_status(
         &self,
         patch: &serde_json::Value,
+        reject_missing_breed: bool,
     ) -> Result<(VersionedSettings, bool), AppError> {
-        let _sync_guard = self.sync_lock.lock().unwrap();
-        let (versioned, changed, request_input_monitoring) = {
+        enum CommitOutcome {
+            Changed {
+                versioned: VersionedSettings,
+                request_input_monitoring: bool,
+            },
+            Unchanged {
+                versioned: VersionedSettings,
+                need_broadcast: bool,
+                need_window: bool,
+                need_input: bool,
+                need_tray: bool,
+            },
+        }
+
+        let outcome = {
+            let _persist_guard = self.persist_lock.lock().unwrap();
+            let mut effective_patch = patch.clone();
+            if let Some(pack_store) = &self.pack_store {
+                if let Some(obj) = effective_patch.as_object_mut() {
+                    if let Some(breed_val) = obj.get("breed").and_then(|v| v.as_str()) {
+                        if is_valid_pet_id(breed_val)
+                            && !is_builtin_pet_id(breed_val)
+                            && !pack_store.exists(breed_val)
+                        {
+                            if reject_missing_breed {
+                                return Err(AppError::InvalidInput(format!(
+                                    "角色包 \"{breed_val}\" 不存在或已被删除"
+                                )));
+                            }
+                            obj.remove("breed");
+                        }
+                    }
+                }
+            }
+
             let mut guard = self.settings_state.lock().unwrap();
-            let (merged, changed) = merge_and_validate_settings(&guard, patch);
+            let (merged, changed) = merge_and_validate_settings(&guard, &effective_patch);
             if !changed {
                 let rev = self.revision.load(Ordering::Acquire);
-                let current_versioned = VersionedSettings {
-                    settings: merged,
-                    revision: rev,
-                };
-                let need_broadcast = self.pending_broadcast_resync.load(Ordering::Acquire);
-                let need_window = self.pending_window_resync.load(Ordering::Acquire);
-                let need_input = self.pending_input_resync.load(Ordering::Acquire);
-                let need_tray = self.pending_tray_resync.load(Ordering::Acquire);
-                if !need_broadcast && !need_window && !need_input && !need_tray {
-                    return Ok((current_versioned, false));
+                CommitOutcome::Unchanged {
+                    versioned: VersionedSettings {
+                        settings: merged,
+                        revision: rev,
+                    },
+                    need_broadcast: self.pending_broadcast_resync.load(Ordering::Acquire),
+                    need_window: self.pending_window_resync.load(Ordering::Acquire),
+                    need_input: self.pending_input_resync.load(Ordering::Acquire),
+                    need_tray: self.pending_tray_resync.load(Ordering::Acquire),
                 }
-                drop(guard);
+            } else {
+                if let Err(err) = self.store.save(&merged) {
+                    log::error!("settings.json 写入失败: {err}");
+                    return Err(AppError::Persistence(format!("设置写入磁盘失败: {err}")));
+                }
+                let request_perm = should_request_input_permission(&guard, &merged);
+                *guard = merged.clone();
+                let rev = self.revision.fetch_add(1, Ordering::AcqRel) + 1;
+                CommitOutcome::Changed {
+                    versioned: VersionedSettings {
+                        settings: merged,
+                        revision: rev,
+                    },
+                    request_input_monitoring: request_perm,
+                }
+            }
+        };
 
+        match outcome {
+            CommitOutcome::Unchanged {
+                versioned,
+                need_broadcast,
+                need_window,
+                need_input,
+                need_tray,
+            } => {
+                if !need_broadcast && !need_window && !need_input && !need_tray {
+                    return Ok((versioned, false));
+                }
                 let local_res = if need_window || need_input || need_tray {
                     self.apply_selected_local_effects(
-                        &current_versioned.settings,
-                        rev,
+                        &versioned.settings,
+                        versioned.revision,
                         need_window,
                         need_input,
                         need_tray,
@@ -210,7 +278,7 @@ impl SettingsPipeline {
                 };
 
                 let emit_res = if need_broadcast {
-                    match self.notifier.emit_settings(&current_versioned) {
+                    match self.notifier.emit_settings(&versioned) {
                         Ok(()) => {
                             self.pending_broadcast_resync
                                 .store(false, Ordering::Release);
@@ -229,35 +297,33 @@ impl SettingsPipeline {
 
                 emit_res?;
                 local_res?;
-                return Ok((current_versioned, false));
+                Ok((versioned, false))
             }
-            if let Err(err) = self.store.save(&merged) {
-                log::error!("settings.json 写入失败: {err}");
-                return Err(AppError::Persistence(format!("设置写入磁盘失败: {err}")));
-            }
-            let request_perm = should_request_input_permission(&guard, &merged);
-            *guard = merged.clone();
-            let rev = self.revision.fetch_add(1, Ordering::AcqRel) + 1;
-            (
-                VersionedSettings {
-                    settings: merged,
-                    revision: rev,
-                },
-                true,
-                request_perm,
-            )
-        };
+            CommitOutcome::Changed {
+                versioned,
+                request_input_monitoring,
+            } => self
+                .dispatch_committed_effects(versioned, request_input_monitoring)
+                .map(|v| (v, true)),
+        }
+    }
 
+    fn dispatch_committed_effects(
+        &self,
+        versioned: VersionedSettings,
+        request_input_monitoring: bool,
+    ) -> Result<VersionedSettings, AppError> {
         let emit_res = self.notifier.emit_settings(&versioned);
         self.pending_broadcast_resync
             .store(emit_res.is_err(), Ordering::Release);
 
-        // 已提交设置无论广播是否失败都必须执行窗口、输入与托盘同步
+        // 已提交设置无论广播是否失败都必须执行窗口、输入与托盘同步（全部在锁外执行）
+        let is_latest = self.revision.load(Ordering::Acquire) == versioned.revision;
         let local_res = self.apply_selected_local_effects(
             &versioned.settings,
             versioned.revision,
-            true,
-            true,
+            is_latest,
+            is_latest,
             true,
             request_input_monitoring,
         );
@@ -269,8 +335,63 @@ impl SettingsPipeline {
             )));
         }
         local_res?;
+        Ok(versioned)
+    }
 
-        Ok((versioned, changed))
+    /// 原子提交“已删角色回落为默认角色”（仅持短锁完成状态校验与写盘，随后在锁外广播与同步）。
+    /// 若包已从磁盘删除但 `settings.json` 写盘失败，仍强制回落内存态并递增版本，防止前端与托盘继续展示已删角色。
+    pub fn commit_fallback_breed_if_matches(
+        &self,
+        deleted_id: &str,
+        fallback_breed: &str,
+    ) -> (VersionedSettings, bool, Option<AppError>) {
+        let _persist_guard = self.persist_lock.lock().unwrap();
+        let mut guard = self.settings_state.lock().unwrap();
+        if guard.breed != deleted_id {
+            let rev = self.revision.load(Ordering::Acquire);
+            return (
+                VersionedSettings {
+                    settings: guard.clone(),
+                    revision: rev,
+                },
+                false,
+                None,
+            );
+        }
+        let patch = build_breed_patch(fallback_breed);
+        let (merged, changed) = merge_and_validate_settings(&guard, &patch);
+        if !changed {
+            let rev = self.revision.load(Ordering::Acquire);
+            return (
+                VersionedSettings {
+                    settings: merged,
+                    revision: rev,
+                },
+                false,
+                None,
+            );
+        }
+        let save_err = self.store.save(&merged).err().map(|err| {
+            log::error!("删除宠物包后 settings.json 写入失败: {err}");
+            AppError::Persistence(format!("宠物包已删除，但设置写入磁盘失败: {err}"))
+        });
+        *guard = merged.clone();
+        let rev = self.revision.fetch_add(1, Ordering::AcqRel) + 1;
+        (
+            VersionedSettings {
+                settings: merged,
+                revision: rev,
+            },
+            true,
+            save_err,
+        )
+    }
+
+    pub fn dispatch_fallback_effects(
+        &self,
+        versioned: VersionedSettings,
+    ) -> Result<VersionedSettings, AppError> {
+        self.dispatch_committed_effects(versioned, false)
     }
 
     /// 托盘切换布尔设置项：复用统一更新管线，并在失败时恢复菜单勾选态。
@@ -286,10 +407,10 @@ impl SettingsPipeline {
         res
     }
 
-    /// 托盘切换桌宠角色：复用统一更新管线，并在未变更或失败时仍确保单选菜单勾选态正确。
+    /// 托盘切换桌宠角色：复用统一更新管线，拒绝不存在/已删除的用户包，并在未变更或失败时确保单选勾选态正确。
     pub fn select_breed(&self, breed: &str) -> Result<VersionedSettings, AppError> {
         let patch = build_breed_patch(breed);
-        match self.update_settings_with_status(&patch) {
+        match self.update_settings_with_status(&patch, true) {
             Ok((updated, true)) => Ok(updated),
             Ok((updated, false)) => {
                 self.tray.sync_menu_checks(&updated.settings);
@@ -368,6 +489,10 @@ mod tests {
         }
 
         fn emit_panel_status(&self, _status: &PanelStatus) -> Result<(), AppError> {
+            Ok(())
+        }
+
+        fn emit_pet_packs_changed(&self) -> Result<(), AppError> {
             Ok(())
         }
     }
@@ -453,6 +578,16 @@ mod tests {
     impl TrayGateway for MockTray {
         fn sync_menu_checks(&self, settings: &Settings) {
             self.synced_checks.lock().unwrap().push(settings.clone());
+        }
+
+        fn refresh_breeds(
+            &self,
+            _settings: &Settings,
+            _settings_revision: u64,
+            _packs: &[crate::domain::pet_pack::PetPackSummary],
+            _packs_revision: u64,
+        ) -> Result<(), AppError> {
+            Ok(())
         }
 
         fn sync_for_settings(&self, settings: &Settings, _revision: u64) -> Result<(), AppError> {

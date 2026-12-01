@@ -17,7 +17,7 @@ pub(crate) struct Settings {
     pub mouse_tone: String,    // "crisp" | "g502"
     pub keyboard_volume: i32,  // 0..=100
     pub mouse_volume: i32,     // 0..=100
-    pub breed: String,         // "bingo" | "black" | "siamese" | "huangzongzi"
+    pub breed: String,         // 宠物角色 ID（内置或用户导入包，符合 is_valid_pet_id）
     pub handover_animation: bool,
     pub duel_voice: bool,
     pub scale: f64, // 0.65..=1.40
@@ -165,7 +165,7 @@ fn is_valid_mouse_tone(s: &str) -> bool {
 }
 
 fn is_valid_breed(s: &str) -> bool {
-    matches!(s, "bingo" | "black" | "siamese" | "huangzongzi")
+    crate::domain::pet_pack::is_valid_pet_id(s)
 }
 
 /// 纯函数：磁盘加载损坏修复与数值范围钳制（非法枚举回落默认值）
@@ -207,7 +207,7 @@ mod tests {
         let patch = serde_json::json!({
             "scale": 9.9,           // 越界 → 钳制到 1.4
             "keyboardVolume": -5,   // 越界 → 钳制到 0
-            "breed": "pig",         // 非法枚举 → 回落
+            "breed": "not!valid",   // 非法角色 ID 格式 → 保留原值 bingo
             "unknownField": 1,      // 未知 → 忽略
             "paused": true          // 合法
         });
@@ -217,6 +217,15 @@ mod tests {
         assert_eq!(merged.keyboard_volume, 0);
         assert_eq!(merged.breed, "bingo");
         assert!(merged.paused);
+
+        let (pig_merged, pig_changed) = base.merged_with(&serde_json::json!({ "breed": "pig" }));
+        assert!(pig_changed);
+        assert_eq!(pig_merged.breed, "pig");
+
+        let (custom_merged, custom_changed) =
+            base.merged_with(&serde_json::json!({ "breed": "custom-shiba_1" }));
+        assert!(custom_changed);
+        assert_eq!(custom_merged.breed, "custom-shiba_1");
     }
 
     #[test]
@@ -261,7 +270,7 @@ mod tests {
             ..Settings::default()
         };
         let invalid_enum_patch = serde_json::json!({
-            "breed": "unknown",
+            "breed": "unknown_invalid_!",
             "keyboardTone": "bad-tone",
             "mouseTone": "bad-mouse",
             "paused": true
@@ -272,5 +281,17 @@ mod tests {
         assert_eq!(preserved.keyboard_tone, "mx-blue");
         assert_eq!(preserved.mouse_tone, "g502");
         assert!(preserved.paused);
+
+        let sanitized_valid = Settings::sanitize(Settings {
+            breed: "custom-pack_2".into(),
+            ..Settings::default()
+        });
+        assert_eq!(sanitized_valid.breed, "custom-pack_2");
+
+        let sanitized_invalid = Settings::sanitize(Settings {
+            breed: "Invalid/Breed".into(),
+            ..Settings::default()
+        });
+        assert_eq!(sanitized_invalid.breed, "bingo");
     }
 }

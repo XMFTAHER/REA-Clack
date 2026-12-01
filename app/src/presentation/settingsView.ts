@@ -2,6 +2,7 @@
 // 纯渲染与用户交互意图绑定，通过 SettingsActivity 编排业务任务，不触碰 IPC。
 
 import type { SettingsActivity } from "../activities/settingsActivity";
+import type { PetPackSummary } from "../types/petManifest";
 import type { PanelStatus, Settings } from "../types/protocol";
 import { APP_VERSION } from "../types/protocol";
 
@@ -41,6 +42,22 @@ function bingoAvatarSvg(uid: string, size = 44): string {
 </svg>`;
 }
 
+const PIG_AVATAR_SVG = `
+<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+  <ellipse cx="18" cy="20" rx="7" ry="10" transform="rotate(-20 18 20)" fill="#F9B5C9" stroke="#C96A88" stroke-width="1.5"/>
+  <ellipse cx="46" cy="20" rx="7" ry="10" transform="rotate(20 46 20)" fill="#F9B5C9" stroke="#C96A88" stroke-width="1.5"/>
+  <circle cx="32" cy="36" r="20" fill="#FFD3E1" stroke="#C96A88" stroke-width="1.5"/>
+  <ellipse cx="32" cy="40" rx="8.5" ry="6" fill="#FF9EB9" stroke="#C96A88" stroke-width="1.2"/>
+  <circle cx="29" cy="40" r="1.5" fill="#9E4260"/>
+  <circle cx="35" cy="40" r="1.5" fill="#9E4260"/>
+  <circle cx="23.5" cy="33" r="2.6" fill="#462826"/>
+  <circle cx="40.5" cy="33" r="2.6" fill="#462826"/>
+  <circle cx="22.8" cy="32" r="0.9" fill="#FFF"/>
+  <circle cx="39.8" cy="32" r="0.9" fill="#FFF"/>
+  <ellipse cx="19" cy="40" rx="3.4" ry="1.8" fill="#FF8AA8" opacity="0.6"/>
+  <ellipse cx="45" cy="40" rx="3.4" ry="1.8" fill="#FF8AA8" opacity="0.6"/>
+</svg>`;
+
 const BLACK_CAT_AVATAR_SVG = `
 <svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
   <path d="M16,28 L14,12 L27,21 Q32,19 37,21 L50,12 L48,28 C53,33 54,44 48,50 C43,54 38,55 32,55 C26,55 21,54 16,50 C10,44 11,33 16,28 Z" fill="#232026" stroke="#39353F" stroke-width="1.5"/>
@@ -68,11 +85,42 @@ const SIAMESE_CAT_AVATAR_SVG = `
   <circle cx="45" cy="51" r="4.4" fill="#463328"/>
 </svg>`;
 
+const GENERIC_PET_AVATAR_SVG = `
+<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true">
+  <circle cx="32" cy="34" r="19" fill="#F4EBE1" stroke="#A68B73" stroke-width="1.5"/>
+  <circle cx="24.5" cy="32" r="2.6" fill="#3E3229"/>
+  <circle cx="39.5" cy="32" r="2.6" fill="#3E3229"/>
+  <path d="M28,39 Q32,43 36,39" fill="none" stroke="#7A5E48" stroke-width="1.8" stroke-linecap="round"/>
+</svg>`;
+
+const SAFE_AVATAR_URL_RE = /^(?:\/assets\/[a-zA-Z0-9._/-]+|blob:[^"'\s<>]+|data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml)(?:;charset=[^;,]+)?;base64,[a-zA-Z0-9+/=\s]+|data:image\/svg\+xml;charset=utf-8,[^"'\s<>]+)$/i;
+
+function isSafeAvatarUrl(url: string | undefined): url is string {
+  return typeof url === "string" && SAFE_AVATAR_URL_RE.test(url);
+}
+
+function fallbackAvatarSvgForId(id: string): string {
+  if (id === "bingo") return bingoAvatarSvg("card", 44);
+  if (id === "pig") return PIG_AVATAR_SVG;
+  if (id === "black") return BLACK_CAT_AVATAR_SVG;
+  if (id === "siamese" || id === "huangzongzi") return SIAMESE_CAT_AVATAR_SVG;
+  return GENERIC_PET_AVATAR_SVG;
+}
+
+function capabilityBadgesFor(pet: PetPackSummary): string[] {
+  const badges: string[] = [];
+  if (!pet.builtin) badges.push("自定义");
+  if (pet.manifest.capabilities.pawIK) badges.push("IK 敲击");
+  if (pet.manifest.capabilities.lipSync) badges.push("口型");
+  if (pet.manifest.capabilities.dragPhysics) badges.push("拖拽物理");
+  return badges;
+}
+
 const ANIMATION_SWITCHES: { key: keyof Settings; label: string; note: string }[] = [
   { key: "animationEnabled", label: "启用实时动画", note: "关闭后仅展示静止姿态，进一步降低 CPU/GPU 占用" },
   { key: "reducedMotion", label: "减少动态效果", note: "减弱弹跳、呼吸与弹性摆动，保留敲击响应" },
   { key: "idleSleepEnabled", label: "空闲自动入睡", note: "长时间无键鼠操作后，桌宠会闭眼打瞌睡" },
-  { key: "handoverAnimation", label: "角色交接动画", note: "Bingo 与猫咪切换播放推走抢座动画，双猫保留对峙交接" },
+  { key: "handoverAnimation", label: "角色交接动画", note: "双猫切换保留对峙交接，其余角色播放推走抢座演出" },
   { key: "showKeyLabels", label: "键帽刻字", note: "在桌面虚拟键盘上展示按键字符" },
   { key: "showKeyBubbles", label: "按键气泡提示", note: "敲击键盘或鼠标时在上方浮现键名气泡" },
 ];
@@ -173,10 +221,12 @@ export function derivePrivacyBannerPresentation(
 
 export class SettingsView {
   private current: Settings = {} as Settings;
+  private pets: PetPackSummary[] = [];
   private lastStatus: PanelStatus | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private unsubscribeActivity: () => void;
   private readonly listenersAbort = new AbortController();
+  private gridAbort: AbortController | null = null;
   private disposed = false;
 
   constructor(
@@ -187,6 +237,7 @@ export class SettingsView {
     this.unsubscribeActivity = this.activity.subscribe({
       onSettings: (s) => this.setSettings(s),
       onStatus: (st) => this.setStatus(st),
+      onPets: (pets) => this.setPets(pets),
       onToast: (msg) => this.toast(msg),
     });
   }
@@ -225,33 +276,14 @@ export class SettingsView {
             <p>选择桌宠角色并调整窗口外观与交互方式</p>
           </header>
 
-          <div class="section-label">桌宠角色</div>
-          <div class="char-grid" role="radiogroup" aria-label="桌宠角色">
-            <button type="button" class="char-card" data-breed="bingo" aria-pressed="true">
-              <div class="char-thumb char-thumb-bingo">${bingoAvatarSvg("card", 44)}</div>
-              <div class="char-info">
-                <strong>Bingo（冰狗）</strong>
-                <span>2D 骨骼软陶</span>
-              </div>
-              <span class="char-check" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="char-card" data-breed="black" aria-pressed="false">
-              <div class="char-thumb">${BLACK_CAT_AVATAR_SVG}</div>
-              <div class="char-info">
-                <strong>黑猫</strong>
-                <span>经典暗夜系</span>
-              </div>
-              <span class="char-check" aria-hidden="true">✓</span>
-            </button>
-            <button type="button" class="char-card" data-breed="siamese" aria-pressed="false">
-              <div class="char-thumb">${SIAMESE_CAT_AVATAR_SVG}</div>
-              <div class="char-info">
-                <strong>暹罗猫</strong>
-                <span>奶油重点色</span>
-              </div>
-              <span class="char-check" aria-hidden="true">✓</span>
-            </button>
+          <div class="char-section-head">
+            <div class="section-label">桌宠角色</div>
+            <div class="char-toolbar">
+              <input type="file" id="import-pet-input" accept=".reapet,application/json" hidden />
+              <button type="button" class="btn btn-import" id="btn-import-pet">导入品种 (.reapet)</button>
+            </div>
           </div>
+          <div class="char-grid" id="char-grid" role="radiogroup" aria-label="桌宠角色"></div>
 
           <div class="section-label">窗口与显示</div>
           <div class="group">
@@ -384,7 +416,7 @@ export class SettingsView {
                 <strong>REA Clack Pet</strong>
                 <span class="version-pill">v${APP_VERSION}</span>
               </div>
-              <p>离线运行的轻量化桌面键鼠同步陪伴宠物，内置 Bingo 2D 骨骼网格模型与原版双猫切换。</p>
+              <p>离线运行的轻量化桌面键鼠同步陪伴宠物，内置 Bingo、粉色小猪、经典双猫，并支持导入 .reapet 自定义角色包。</p>
             </div>
           </div>
 
@@ -410,16 +442,28 @@ export class SettingsView {
     for (const btn of this.root.querySelectorAll<HTMLButtonElement>("[data-page]")) {
       btn.addEventListener("click", () => this.showPage(btn.dataset.page!), { signal });
     }
-    for (const btn of this.root.querySelectorAll<HTMLButtonElement>("[data-breed]")) {
-      btn.addEventListener(
-        "click",
-        () => {
-          const breed = btn.dataset.breed;
-          if (breed) void this.activity.updatePatch({ breed });
-        },
-        { signal },
-      );
-    }
+
+    const importBtn = this.root.querySelector<HTMLButtonElement>("#btn-import-pet");
+    const importInput = this.root.querySelector<HTMLInputElement>("#import-pet-input");
+    importBtn?.addEventListener(
+      "click",
+      () => {
+        if (!importInput) return;
+        importInput.value = "";
+        importInput.click();
+      },
+      { signal },
+    );
+    importInput?.addEventListener(
+      "change",
+      () => {
+        const file = importInput.files?.[0];
+        if (!file) return;
+        void this.activity.importPetPackFile(file);
+      },
+      { signal },
+    );
+
     for (const btn of this.root.querySelectorAll<HTMLButtonElement>("[data-setting]")) {
       btn.addEventListener(
         "click",
@@ -536,6 +580,146 @@ export class SettingsView {
     this.root.tabIndex = -1;
   }
 
+  private renderPetsGrid(): void {
+    const grid = this.root.querySelector<HTMLElement>("#char-grid");
+    if (!grid || typeof document === "undefined") return;
+
+    this.gridAbort?.abort();
+    this.gridAbort = new AbortController();
+    const { signal } = this.gridAbort;
+    grid.replaceChildren();
+
+    const activeBreed = this.current.breed === "huangzongzi" ? "siamese" : (this.current.breed ?? "bingo");
+
+    for (const pet of this.pets) {
+      const selected = pet.id === activeBreed;
+      const card = document.createElement("article");
+      card.className = "char-card";
+      card.dataset.breed = pet.id;
+      card.setAttribute("aria-pressed", String(selected));
+
+      const selectBtn = document.createElement("button");
+      selectBtn.type = "button";
+      selectBtn.className = "char-select";
+      selectBtn.setAttribute("role", "radio");
+      selectBtn.setAttribute("aria-checked", String(selected));
+      selectBtn.dataset.breedSelect = pet.id;
+
+      const thumb = document.createElement("div");
+      thumb.className = "char-thumb";
+      if (pet.id === "bingo") thumb.classList.add("char-thumb-bingo");
+      else if (pet.id === "pig") thumb.classList.add("char-thumb-pig");
+
+      if (isSafeAvatarUrl(pet.avatarDataUrl)) {
+        const img = document.createElement("img");
+        img.className = "char-avatar-img";
+        img.alt = "";
+        img.src = pet.avatarDataUrl;
+        thumb.appendChild(img);
+      } else {
+        thumb.innerHTML = fallbackAvatarSvgForId(pet.id);
+      }
+
+      const info = document.createElement("div");
+      info.className = "char-info";
+      const titleEl = document.createElement("strong");
+      titleEl.textContent = pet.name;
+      const subEl = document.createElement("span");
+      subEl.textContent =
+        pet.subtitle ?? (pet.rendererKind === "mesh-rig" ? "2D 骨骼网格" : "程序化猫咪");
+      info.appendChild(titleEl);
+      info.appendChild(subEl);
+
+      const badges = capabilityBadgesFor(pet);
+      if (badges.length > 0) {
+        const badgeRow = document.createElement("div");
+        badgeRow.className = "char-badges";
+        for (const label of badges) {
+          const pill = document.createElement("span");
+          pill.className = label === "自定义" ? "char-badge is-custom" : "char-badge";
+          pill.textContent = label;
+          badgeRow.appendChild(pill);
+        }
+        info.appendChild(badgeRow);
+      }
+
+      const check = document.createElement("span");
+      check.className = "char-check";
+      check.setAttribute("aria-hidden", "true");
+      check.textContent = "✓";
+
+      selectBtn.appendChild(thumb);
+      selectBtn.appendChild(info);
+      selectBtn.appendChild(check);
+      selectBtn.addEventListener(
+        "click",
+        () => {
+          void this.activity.updatePatch({ breed: pet.id });
+        },
+        { signal },
+      );
+
+      const actions = document.createElement("div");
+      actions.className = "char-card-actions";
+
+      const exportBtn = document.createElement("button");
+      exportBtn.type = "button";
+      exportBtn.className = "char-action-btn";
+      exportBtn.dataset.exportPet = pet.id;
+      exportBtn.title = "导出 .reapet 角色包";
+      exportBtn.textContent = "导出 .reapet";
+      exportBtn.addEventListener(
+        "click",
+        () => {
+          void this.handleExportPet(pet.id);
+        },
+        { signal },
+      );
+      actions.appendChild(exportBtn);
+
+      if (!pet.builtin) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "char-action-btn is-danger";
+        delBtn.dataset.deletePet = pet.id;
+        delBtn.title = "删除自定义角色包";
+        delBtn.textContent = "删除";
+        delBtn.addEventListener(
+          "click",
+          () => {
+            void this.activity.deletePetPack(pet.id);
+          },
+          { signal },
+        );
+        actions.appendChild(delBtn);
+      }
+
+      card.appendChild(selectBtn);
+      card.appendChild(actions);
+      grid.appendChild(card);
+    }
+  }
+
+  private async handleExportPet(id: string): Promise<void> {
+    const bundle = await this.activity.exportPetPack(id);
+    if (!bundle || this.disposed || typeof document === "undefined" || typeof Blob === "undefined") return;
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    try {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${id}.reapet`;
+      a.click();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  setPets(pets: PetPackSummary[]): void {
+    this.pets = pets;
+    this.renderPetsGrid();
+  }
+
   showPage(id: string): void {
     for (const btn of this.root.querySelectorAll<HTMLButtonElement>("[data-page]")) {
       const on = btn.dataset.page === id;
@@ -555,8 +739,11 @@ export class SettingsView {
       btn.setAttribute("aria-checked", String(Boolean(s[key])));
     }
     const activeBreed = s.breed === "huangzongzi" ? "siamese" : s.breed;
-    for (const btn of this.root.querySelectorAll<HTMLButtonElement>("[data-breed]")) {
-      btn.setAttribute("aria-pressed", String(btn.dataset.breed === activeBreed));
+    for (const card of this.root.querySelectorAll<HTMLElement>("[data-breed]")) {
+      card.setAttribute("aria-pressed", String(card.dataset.breed === activeBreed));
+    }
+    for (const radio of this.root.querySelectorAll<HTMLElement>("[data-breed-select]")) {
+      radio.setAttribute("aria-checked", String(radio.dataset.breedSelect === activeBreed));
     }
     const scale = this.root.querySelector<HTMLInputElement>("#scale");
     if (scale) {
@@ -637,6 +824,8 @@ export class SettingsView {
       globalThis.clearTimeout(this.toastTimer);
       this.toastTimer = null;
     }
+    this.gridAbort?.abort();
+    this.gridAbort = null;
     this.listenersAbort.abort();
     this.unsubscribeActivity();
   }

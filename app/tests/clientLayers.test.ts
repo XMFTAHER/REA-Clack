@@ -912,9 +912,10 @@ describe("SettingsView 隐私操作按钮、原生 Toast 与报错透传", () =>
 
   it("BUG-22: sanitizeSettingsPatch 过滤非法字段且不回填旧值；clamp 语义与 Rust 对齐", () => {
     expect(sanitizeSettingsPatch({ keyboardVolume: 50.5, paused: true })).toEqual({ paused: true });
+    expect(sanitizeSettingsPatch({ breed: "custom_pet-01" })).toEqual({ breed: "custom_pet-01" });
     expect(
       sanitizeSettingsPatch({
-        breed: "invalid-breed",
+        breed: "not!valid",
         keyboardVolume: 150,
         mouseVolume: -10,
         scale: 2.0,

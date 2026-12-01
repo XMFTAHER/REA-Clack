@@ -34,6 +34,12 @@ impl SettingsNotifier for TauriRuntime {
             .emit_to("settings", "panel-status", status)
             .map_err(|e| AppError::Notification(e.to_string()))
     }
+
+    fn emit_pet_packs_changed(&self) -> Result<(), AppError> {
+        self.app
+            .emit("pet-packs-changed", ())
+            .map_err(|e| AppError::Notification(e.to_string()))
+    }
 }
 
 impl WindowController for TauriRuntime {

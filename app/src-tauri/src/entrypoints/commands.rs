@@ -5,6 +5,7 @@ use tauri::State;
 
 use crate::composition::AppRuntime;
 use crate::domain::input::{HitRegion, InputFrame};
+use crate::domain::pet_pack::{PetPackSummary, ReapetBundleV1};
 use crate::domain::settings::{VersionedSettings, APP_VERSION};
 
 #[derive(Serialize)]
@@ -139,5 +140,68 @@ pub(crate) fn reset_window_bounds(
         .window
         .reset_window_bounds(width, height)
         .map(|()| String::new())
+        .map_err(String::from)
+}
+
+/// list_pet_packs: 列出所有已安装的用户宠物包
+#[tauri::command]
+pub(crate) async fn list_pet_packs(
+    runtime: State<'_, AppRuntime>,
+) -> Result<Vec<PetPackSummary>, String> {
+    let pipeline = runtime.pet_pack.clone();
+    tauri::async_runtime::spawn_blocking(move || pipeline.list_pet_packs())
+        .await
+        .map_err(|e| format!("异步读取宠物包列表失败: {e}"))
+}
+
+/// read_pet_pack: 读取指定用户宠物包的完整 .reapet 包数据
+#[tauri::command]
+pub(crate) async fn read_pet_pack(
+    runtime: State<'_, AppRuntime>,
+    id: String,
+) -> Result<ReapetBundleV1, String> {
+    let pipeline = runtime.pet_pack.clone();
+    tauri::async_runtime::spawn_blocking(move || pipeline.read_pet_pack(&id))
+        .await
+        .map_err(|e| format!("异步读取宠物包失败: {e}"))?
+        .map_err(String::from)
+}
+
+/// import_pet_pack: 校验并导入 .reapet 宠物包
+#[tauri::command]
+pub(crate) async fn import_pet_pack(
+    runtime: State<'_, AppRuntime>,
+    bundle: ReapetBundleV1,
+) -> Result<PetPackSummary, String> {
+    let pipeline = runtime.pet_pack.clone();
+    tauri::async_runtime::spawn_blocking(move || pipeline.import_pet_pack(&bundle))
+        .await
+        .map_err(|e| format!("异步导入宠物包失败: {e}"))?
+        .map_err(String::from)
+}
+
+/// export_pet_pack: 导出指定用户宠物包为 ReapetBundleV1
+#[tauri::command]
+pub(crate) async fn export_pet_pack(
+    runtime: State<'_, AppRuntime>,
+    id: String,
+) -> Result<ReapetBundleV1, String> {
+    let pipeline = runtime.pet_pack.clone();
+    tauri::async_runtime::spawn_blocking(move || pipeline.export_pet_pack(&id))
+        .await
+        .map_err(|e| format!("异步导出宠物包失败: {e}"))?
+        .map_err(String::from)
+}
+
+/// delete_pet_pack: 删除指定用户宠物包（若当前正在使用则自动回落至 bingo）
+#[tauri::command]
+pub(crate) async fn delete_pet_pack(
+    runtime: State<'_, AppRuntime>,
+    id: String,
+) -> Result<(), String> {
+    let pipeline = runtime.pet_pack.clone();
+    tauri::async_runtime::spawn_blocking(move || pipeline.delete_pet_pack(&id))
+        .await
+        .map_err(|e| format!("异步删除宠物包失败: {e}"))?
         .map_err(String::from)
 }

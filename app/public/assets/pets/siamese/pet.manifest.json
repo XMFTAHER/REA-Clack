@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "siamese",
+  "name": "暹罗猫",
+  "subtitle": "奶油重点色",
+  "author": "REA-Clack",
+  "version": "1.0.0",
+  "rendererKind": "procedural-cat",
+  "avatar": "avatar.svg",
+  "assets": {
+    "palette": "palette.json",
+    "duelVoice": "/assets/duel.wav"
+  },
+  "stageAlignment": {
+    "sourceSize": { "w": 564, "h": 480 },
+    "groundAnchor": { "x": 230, "y": 330 },
+    "assetToWorld": 1,
+    "providesOwnShadow": false
+  },
+  "capabilities": {
+    "gazeTracking": true,
+    "mouthMode": "none",
+    "lipSync": false,
+    "dragPhysics": false,
+    "clickReactions": false,
+    "wireframeDebug": false,
+    "states": ["idle", "typing", "mouse", "sleeping", "privacy", "paused"],
+    "expressions": [],
+    "motions": []
+  },
+  "interactions": {
+    "hitZones": [],
+    "typingFallback": "none"
+  },
+  "handover": {
+    "style": "cat-duel",
+    "duelGroup": "cat",
+    "voiceAudio": "/assets/duel.wav"
+  }
+}

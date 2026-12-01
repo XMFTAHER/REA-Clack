@@ -1,15 +1,16 @@
 // 主桌宠会话编排 Activity:
-// 承载生命周期、设置应用、输入帧投递、音效节流、命中区同步、Bingo 指针交互决策与调试钩子；
+// 承载生命周期、设置应用、输入帧投递、音效节流、命中区同步、能力驱动交互决策、宠物包热重载与调试钩子；
 // 通过构造函数注入窄 Ports，不直接拼装 DOM，不依赖外部 SDK 或视图层。
 
-import type { BingoController } from "../abilities/bingo/controller";
-import type { BingoAPI, BingoStateName } from "../abilities/bingo/types";
+import type { BingoAPI } from "../abilities/bingo/types";
 import type { CharacterStage } from "../abilities/character/characterStage";
+import type { PetActor } from "../abilities/pet/petActor";
 import type { PoseEngine } from "../abilities/pose/engine";
 import { defaultPose, type Pose } from "../abilities/pose/pose";
 import { ANCHOR_X, ANCHOR_Y, CANVAS_HEIGHT, CANVAS_WIDTH, GLOBAL_SCALE } from "../abilities/scene/layout";
 import type { Renderer } from "../abilities/scene/renderer";
-import type { InputProviderPort, PetGateway, SoundPort, WindowDragPort } from "../ports";
+import type { InputProviderPort, PetGateway, PetPackGateway, SoundPort, WindowDragPort } from "../ports";
+import type { PetPackSummary } from "../types/petManifest";
 import type { Breed, PetInputFrame, Settings } from "../types/protocol";
 import { DEFAULT_SETTINGS, mergeSettings } from "../types/settings";
 
@@ -17,16 +18,23 @@ const WORLD_K = (scale: number): number => scale * GLOBAL_SCALE;
 
 declare global {
   interface Window {
+    Pet?: PetActor;
     Bingo?: BingoAPI;
   }
 }
 
-/** 调试/验收钩子:注入冻结姿态、切换品种、Bingo 控制器 */
+export interface PetStageInfo {
+  breed: Breed;
+  actor: PetActor | null;
+  packs: PetPackSummary[];
+}
+
+/** 调试/验收钩子:注入冻结姿态、切换品种、当前活跃角色 */
 export interface ReaDebug {
   setPose: (patch: Partial<Pose> | null) => void;
   engine: PoseEngine;
   renderer: Renderer;
-  bingo: BingoController;
+  activeActor: () => PetActor | null;
   selectBreed: (breed: Breed, animate?: boolean) => void;
   debugHandover: (from: Breed, to: Breed, t: number) => void;
   clearHandover: () => void;
@@ -53,9 +61,11 @@ export interface PetSessionDeps {
   renderer: Renderer;
   engine: PoseEngine;
   characterStage: CharacterStage;
+  petPackGateway?: PetPackGateway;
   viewport?: ViewportMetrics;
   onRecoveryChange?: (visible: boolean) => void;
   onBreedChange?: (breed: Breed) => void;
+  onStageChange?: (info: PetStageInfo) => void;
 }
 
 const DEFAULT_VIEWPORT: ViewportMetrics = {
@@ -73,6 +83,15 @@ const DEFAULT_VIEWPORT: ViewportMetrics = {
   }),
 };
 
+function supportsBingoApiAlias(actor: PetActor | null): boolean {
+  if (!actor) return false;
+  return (
+    typeof actor.setState === "function" &&
+    typeof actor.playMotion === "function" &&
+    typeof actor.setExpression === "function"
+  );
+}
+
 export class PetSessionActivity {
   private readonly gateway: PetGateway;
   private readonly dragPort: WindowDragPort;
@@ -81,9 +100,11 @@ export class PetSessionActivity {
   private readonly renderer: Renderer;
   private readonly engine: PoseEngine;
   private readonly characterStage: CharacterStage;
+  private readonly petPackGateway?: PetPackGateway;
   private readonly viewport: ViewportMetrics;
   private readonly onRecoveryChange?: (visible: boolean) => void;
   private readonly onBreedChange?: (breed: Breed) => void;
+  private readonly onStageChange?: (info: PetStageInfo) => void;
 
   private settings: Settings = { ...DEFAULT_SETTINGS };
   private latestSettingsRev = 0;
@@ -92,6 +113,11 @@ export class PetSessionActivity {
   private lastInputRevision = 0;
   private debugPose: Pose | null = null;
   private attachedDebugRef: ReaDebug | null = null;
+  private attachedPetRef: PetActor | null = null;
+  private attachedBingoRef: BingoAPI | null = null;
+  private hasStarted = false;
+  private syncPacksGen = 0;
+  private latestSyncPromise: Promise<void> | null = null;
   private raf = 0;
   private disposed = false;
   private visible = true;
@@ -115,6 +141,7 @@ export class PetSessionActivity {
   private downPos: { x: number; y: number; at: number } | null = null;
   private prevMove: { x: number; y: number; at: number } | null = null;
   private dragging = false;
+  private draggingActor: PetActor | null = null;
   private dragSessionId = 0;
   private nativeDragSawMove = false;
   private nativeDragFallbackTimer: ReturnType<typeof setTimeout> | null = null;
@@ -129,19 +156,37 @@ export class PetSessionActivity {
     this.renderer = deps.renderer;
     this.engine = deps.engine;
     this.characterStage = deps.characterStage;
+    if (deps.petPackGateway) this.petPackGateway = deps.petPackGateway;
     this.viewport = deps.viewport ?? DEFAULT_VIEWPORT;
-    this.onRecoveryChange = deps.onRecoveryChange;
-    this.onBreedChange = deps.onBreedChange;
+    if (deps.onRecoveryChange) this.onRecoveryChange = deps.onRecoveryChange;
+    if (deps.onBreedChange) this.onBreedChange = deps.onBreedChange;
+    if (deps.onStageChange) this.onStageChange = deps.onStageChange;
   }
 
   async start(): Promise<void> {
     if (this.disposed) return;
+    this.characterStage.setOnActorChange(() => {
+      if (this.disposed || !this.hasStarted) return;
+      this.syncGlobalPetHooks();
+      this.notifyStageAndBreed();
+    });
     const assetsReady = this.characterStage.init();
 
     // 先建立事件监听，再拉取 getState() 快照，避免启动空档期漏掉托盘设置/显隐事件
     if (this.gateway.isNative) {
       const ok = await this.subscribeNativeChannels();
       if (!ok || this.disposed) return;
+    }
+
+    if (this.petPackGateway) {
+      const unPacks = await this.petPackGateway.onPacksChanged(() => {
+        void this.syncInstalledPacks();
+      });
+      if (this.disposed) {
+        unPacks();
+        return;
+      }
+      this.unlisteners.push(unPacks);
     }
 
     try {
@@ -161,7 +206,22 @@ export class PetSessionActivity {
     }
     if (this.disposed) return;
 
-    this.characterStage.selectBreed(this.settings.breed, false);
+    await assetsReady;
+    if (this.disposed) return;
+
+    if (this.petPackGateway) {
+      await this.syncInstalledPacks();
+      while (this.latestSyncPromise && !this.disposed) {
+        await this.latestSyncPromise;
+      }
+      if (this.disposed) return;
+    }
+
+    const initialBreed = this.characterStage.getRegistry().has(this.settings.breed)
+      ? this.settings.breed
+      : "bingo";
+
+    this.characterStage.selectBreed(initialBreed, false);
     this.characterStage.configure({
       duelVoice: this.settings.duelVoice,
       reducedMotion: this.settings.reducedMotion,
@@ -170,10 +230,11 @@ export class PetSessionActivity {
     this.engine.configure(this.toEngineSettings());
     this.syncRendererOptions();
     this.syncRecoveryVisibility();
-    this.onBreedChange?.(this.settings.breed);
+    this.notifyStageAndBreed();
 
     await this.inputProvider.start();
     if (this.disposed) {
+      this.characterStage.setOnActorChange(undefined);
       this.inputProvider.stop();
       return;
     }
@@ -184,14 +245,73 @@ export class PetSessionActivity {
       if (this.disposed) return;
     }
 
+    this.hasStarted = true;
     this.attachDebugHook();
-    await assetsReady;
+    this.syncGlobalPetHooks();
     if (this.disposed) return;
+
+    // 若启动时选择的自定义包在 start() 收尾期间仍在进行异步水合，确保完成后立即同步全局句柄
+    if (!this.characterStage.activeActor()?.isReady()) {
+      void this.characterStage
+        .getRegistry()
+        .ensureActorInitialized(this.characterStage.getBreed())
+        .catch(() => {})
+        .finally(() => {
+          if (this.disposed || !this.hasStarted) return;
+          this.syncGlobalPetHooks();
+          this.notifyStageAndBreed();
+        });
+    }
 
     if (typeof requestAnimationFrame === "function") {
       this.lastTick = performance.now();
       this.loop(this.lastTick);
     }
+  }
+
+  private syncInstalledPacks(): Promise<void> {
+    if (!this.petPackGateway || this.disposed) return Promise.resolve();
+    const gen = ++this.syncPacksGen;
+    const run = (async () => {
+      try {
+        const packs = await this.petPackGateway!.listPacks();
+        if (this.disposed || gen !== this.syncPacksGen) return;
+        await this.characterStage.syncPacks(packs, (id) => this.petPackGateway!.readPack(id));
+        if (this.disposed || gen !== this.syncPacksGen) return;
+
+        const registry = this.characterStage.getRegistry();
+        const curBreed = this.characterStage.getBreed();
+        const desiredBreed = this.settings.breed;
+        if (curBreed !== desiredBreed && registry.has(desiredBreed)) {
+          this.activateBreed(desiredBreed, false);
+          return;
+        }
+        if (!registry.has(curBreed)) {
+          this.settings = { ...this.settings, breed: "bingo" };
+          this.characterStage.selectBreed("bingo", false);
+        }
+        if (this.hasStarted) this.syncGlobalPetHooks();
+        this.notifyStageAndBreed();
+      } catch (err) {
+        console.warn("同步宠物包注册表失败", err);
+      } finally {
+        if (gen === this.syncPacksGen) {
+          this.latestSyncPromise = null;
+        }
+      }
+    })();
+    this.latestSyncPromise = run;
+    return run;
+  }
+
+  private notifyStageAndBreed(): void {
+    const breed = this.characterStage.getBreed();
+    this.onBreedChange?.(breed);
+    this.onStageChange?.({
+      breed,
+      actor: this.characterStage.activeActor(),
+      packs: this.characterStage.getRegistry().listSummaries(),
+    });
   }
 
   private async subscribeNativeChannels(): Promise<boolean> {
@@ -216,14 +336,14 @@ export class PetSessionActivity {
     }
     this.unlisteners.push(unAction);
 
-    const bingo = this.characterStage.getBingoController();
     let lastX: number | null = null;
     let lastY: number | null = null;
     let lastT = performance.now();
 
     const unmove = await this.dragPort.onWindowMoved((pos) => {
       if (this.disposed) return;
-      if (!this.characterStage.isUsingBingo() || this.characterStage.isHandoverActive()) return;
+      const actor = this.characterStage.activeActor();
+      if (!actor?.capabilities.dragPhysics || this.characterStage.isHandoverActive()) return;
       const now = performance.now();
       if (this.dragging) {
         this.nativeDragSawMove = true;
@@ -241,8 +361,9 @@ export class PetSessionActivity {
           }
           this.nativeDragSawMove = true;
           this.clearNativeDragFallback();
-          bingo.beginDrag();
-          bingo.updateDragVelocity(vx, vy);
+          this.draggingActor = actor;
+          actor.beginDrag?.();
+          actor.updateDragVelocity?.(vx, vy);
           this.scheduleNativeDragSettle(this.dragSessionId);
         }
       }
@@ -300,6 +421,14 @@ export class PetSessionActivity {
     return this.visible;
   }
 
+  getStageInfo(): PetStageInfo {
+    return {
+      breed: this.characterStage.getBreed(),
+      actor: this.characterStage.activeActor(),
+      packs: this.characterStage.getRegistry().listSummaries(),
+    };
+  }
+
   setRecoveryRect(rect: { x: number; y: number; width: number; height: number } | null): void {
     this.renderer.setRecoveryRect(rect);
     if (this.gateway.isNative && !this.disposed) {
@@ -311,26 +440,58 @@ export class PetSessionActivity {
     void this.gateway.updateSettings({ clickThrough: false });
   }
 
+  private activateBreed(breed: Breed, animate: boolean): void {
+    this.characterStage.activeActor()?.setHover?.(false);
+    this.characterStage.selectBreed(breed, animate);
+    if (this.hasStarted) this.syncGlobalPetHooks();
+    this.notifyStageAndBreed();
+
+    const actorAtSwitch = this.characterStage.activeActor();
+    void this.characterStage
+      .getRegistry()
+      .ensureActorInitialized(breed)
+      .catch(() => {})
+      .finally(() => {
+        if (this.disposed || !this.hasStarted) return;
+        const currentActor = this.characterStage.activeActor();
+        if (currentActor !== actorAtSwitch || this.characterStage.getBreed() !== breed) {
+          this.syncGlobalPetHooks();
+          this.notifyStageAndBreed();
+        }
+      });
+  }
+
   selectBreed(breed: Breed, animate = true): void {
     this.settings = { ...this.settings, breed };
-    this.characterStage.selectBreed(breed, animate && !this.settings.reducedMotion && !this.settings.paused);
-    this.onBreedChange?.(breed);
+    this.activateBreed(breed, animate && !this.settings.reducedMotion && !this.settings.paused);
   }
 
   switchBreedDemo(): void {
-    const order: Breed[] = ["bingo", "black", "siamese"];
+    const summaries = this.characterStage.getRegistry().listSummaries();
+    const order: Breed[] = summaries.length > 0 ? summaries.map((s) => s.id) : ["bingo", "pig", "black", "siamese"];
     const cur = this.characterStage.getBreed();
     const next = order[(order.indexOf(cur) + 1) % order.length] ?? "bingo";
     this.selectBreed(next, true);
   }
 
-  setBingoState(state: BingoStateName): void {
-    if (!this.characterStage.isUsingBingo()) return;
-    this.characterStage.getBingoController().setState(state);
+  setPetState(state: string): void {
+    const actor = this.characterStage.activeActor();
+    if (!actor || !actor.capabilities.states.includes(state)) return;
+    actor.setState?.(state);
   }
 
-  setBingoDebugWireframe(enabled: boolean): void {
+  /** @deprecated 请使用 setPetState */
+  setBingoState(state: string): void {
+    this.setPetState(state);
+  }
+
+  setDebugWireframe(enabled: boolean): void {
     this.characterStage.setDebugWireframe(enabled);
+  }
+
+  /** @deprecated 请使用 setDebugWireframe */
+  setBingoDebugWireframe(enabled: boolean): void {
+    this.setDebugWireframe(enabled);
   }
 
   providerDemo(kind: string): void {
@@ -344,16 +505,20 @@ export class PetSessionActivity {
 
   handlePointerDown(pt: PointerSample): boolean {
     if (pt.button !== 0 || pt.ctrlKey) return false;
-    const bingo = this.characterStage.getBingoController();
-    const usingBingo = this.characterStage.isUsingBingo();
+    const actor = this.characterStage.activeActor();
+    const interactive = Boolean(actor && (actor.capabilities.dragPhysics || actor.capabilities.clickReactions));
     const world = this.clientToWorld(pt.clientX, pt.clientY);
-    if (usingBingo && !bingo.isPointInCharacter(world.x, world.y) && !this.gateway.isNative) return false;
-    if (!usingBingo && !this.gateway.isNative) return false;
+    if (!this.gateway.isNative) {
+      if (!interactive || !actor) return false;
+      const inChar = actor.isPointInCharacter?.(world.x, world.y) ?? false;
+      if (!inChar) return false;
+    }
 
     // 开始新按下前清理并作废遗留拖拽定时器与旧会话，防止旧定时器清除新 downPos
     this.clearNativeDragTimers();
     this.dragSessionId += 1;
     this.dragging = false;
+    this.draggingActor = null;
     this.nativeDragSawMove = false;
     this.downPos = { x: pt.clientX, y: pt.clientY, at: pt.now };
     this.prevMove = { x: pt.clientX, y: pt.clientY, at: pt.now };
@@ -361,8 +526,7 @@ export class PetSessionActivity {
   }
 
   handlePointerMove(pt: PointerSample): void {
-    const bingo = this.characterStage.getBingoController();
-    const usingBingo = this.characterStage.isUsingBingo();
+    const actor = this.characterStage.activeActor();
     const world = this.clientToWorld(pt.clientX, pt.clientY);
 
     if (this.downPos && !this.dragging) {
@@ -371,7 +535,10 @@ export class PetSessionActivity {
         const sessionId = ++this.dragSessionId;
         this.dragging = true;
         this.nativeDragSawMove = false;
-        if (usingBingo) bingo.beginDrag();
+        if (actor?.capabilities.dragPhysics) {
+          this.draggingActor = actor;
+          actor.beginDrag?.();
+        }
         if (this.gateway.isNative) {
           this.downPos = null;
           this.scheduleNativeDragFallback(sessionId);
@@ -385,26 +552,30 @@ export class PetSessionActivity {
       }
     }
 
-    if (!usingBingo || this.characterStage.isHandoverActive()) return;
+    if (this.characterStage.isHandoverActive()) return;
 
     if (this.dragging && !this.gateway.isNative && this.downPos && this.prevMove) {
+      const dragActor = this.draggingActor ?? actor;
+      if (!dragActor?.capabilities.dragPhysics) return;
       const dt = Math.max(0.008, (pt.now - this.prevMove.at) / 1000);
       const vx = (pt.clientX - this.prevMove.x) / dt / 650;
       const vy = (pt.clientY - this.prevMove.y) / dt / 650;
       const offsetX = Math.max(-24, Math.min(24, (pt.clientX - this.downPos.x) * 0.25));
       const offsetY = Math.max(-18, Math.min(18, (pt.clientY - this.downPos.y) * 0.25));
-      bingo.updateDragVelocity(vx, vy, offsetX, offsetY);
+      dragActor.updateDragVelocity?.(vx, vy, offsetX, offsetY);
       this.prevMove = { x: pt.clientX, y: pt.clientY, at: pt.now };
       return;
     }
 
-    const hovering = bingo.isPointInCharacter(world.x, world.y);
-    if (hovering) {
-      const normX = Math.max(-1, Math.min(1, (world.x - 230) / 120));
-      const normY = Math.max(-1, Math.min(1, (world.y - 255) / 100));
-      bingo.setHover(true, normX, normY);
+    if (!actor || (!actor.capabilities.dragPhysics && !actor.capabilities.clickReactions)) return;
+    const hovering = actor.isPointInCharacter?.(world.x, world.y) ?? false;
+    if (hovering && actor.capabilities.gazeTracking) {
+      const anchor = actor.manifest.stageAlignment.worldAnchor ?? { x: 230, y: 335 };
+      const normX = Math.max(-1, Math.min(1, (world.x - anchor.x) / 120));
+      const normY = Math.max(-1, Math.min(1, (world.y - (anchor.y - 80)) / 100));
+      actor.setHover?.(true, normX, normY);
     } else {
-      bingo.setHover(false);
+      actor.setHover?.(hovering);
     }
   }
 
@@ -413,23 +584,26 @@ export class PetSessionActivity {
       this.finishDrag(this.dragSessionId);
       return;
     }
-    if (this.characterStage.isUsingBingo() && this.downPos && !this.characterStage.isHandoverActive()) {
-      const bingo = this.characterStage.getBingoController();
+    const actor = this.characterStage.activeActor();
+    if (actor?.capabilities.clickReactions && this.downPos && !this.characterStage.isHandoverActive()) {
       const elapsed = pt.now - this.downPos.at;
       if (elapsed < 380) {
         const world = this.clientToWorld(pt.clientX, pt.clientY);
         const isDouble = pt.now - this.lastClickAt < 320;
         this.lastClickAt = pt.now;
-        bingo.handleClick(world.x, world.y, isDouble);
+        actor.handleClick?.(world.x, world.y, isDouble);
       }
     }
     this.downPos = null;
     this.prevMove = null;
     this.dragging = false;
+    this.draggingActor = null;
   }
 
   handlePointerLeave(): void {
-    if (!this.dragging) this.characterStage.getBingoController().setHover(false);
+    if (!this.dragging) {
+      this.characterStage.activeActor()?.setHover?.(false);
+    }
   }
 
   handleWindowBlur(): void {
@@ -480,12 +654,14 @@ export class PetSessionActivity {
     if (expectedSessionId !== undefined && expectedSessionId !== this.dragSessionId) return;
     this.dragSessionId += 1;
     this.clearNativeDragTimers();
+    const dragActor = this.draggingActor ?? this.characterStage.activeActor();
     this.dragging = false;
+    this.draggingActor = null;
     this.nativeDragSawMove = false;
     this.downPos = null;
     this.prevMove = null;
     if (!this.disposed) {
-      this.characterStage.getBingoController().endDrag();
+      dragActor?.endDrag?.();
     }
   }
 
@@ -502,25 +678,50 @@ export class PetSessionActivity {
     };
   }
 
+  private syncGlobalPetHooks(): void {
+    if (this.disposed || typeof window === "undefined") return;
+    const actor = this.characterStage.activeActor();
+    if (actor) {
+      this.attachedPetRef = actor;
+      window.Pet = actor;
+    } else {
+      if (this.attachedPetRef && window.Pet === this.attachedPetRef) {
+        delete window.Pet;
+      }
+      this.attachedPetRef = null;
+    }
+
+    if (this.characterStage.getBreed() === "bingo") {
+      const ctrl = this.characterStage.getBingoController();
+      this.attachedBingoRef = ctrl;
+      window.Bingo = ctrl;
+    } else if (supportsBingoApiAlias(actor)) {
+      const alias = actor as unknown as BingoAPI;
+      this.attachedBingoRef = alias;
+      window.Bingo = alias;
+    } else {
+      if (this.attachedBingoRef && window.Bingo === this.attachedBingoRef) {
+        delete window.Bingo;
+      }
+      this.attachedBingoRef = null;
+    }
+  }
+
   private attachDebugHook(): void {
     if (this.disposed || typeof window === "undefined") return;
-    const bingo = this.characterStage.getBingoController();
     const debugObj: ReaDebug = {
       setPose: (patch) => {
         this.debugPose = patch ? { ...defaultPose(), ...patch } : null;
       },
       engine: this.engine,
       renderer: this.renderer,
-      bingo,
+      activeActor: () => this.characterStage.activeActor(),
       selectBreed: (breed, animate) => {
-        this.characterStage.selectBreed(breed, animate ?? false);
-        this.settings = { ...this.settings, breed };
-        this.onBreedChange?.(breed);
+        this.selectBreed(breed, animate ?? false);
       },
       debugHandover: (from, to, t) => this.characterStage.debugHandoverFrame(from, to, t),
       clearHandover: () => this.characterStage.clearDebugHandover(),
     };
-    window.Bingo = bingo;
     this.attachedDebugRef = debugObj;
     (window as unknown as { __reaDebug?: ReaDebug }).__reaDebug = debugObj;
   }
@@ -620,11 +821,10 @@ export class PetSessionActivity {
       animationEnabled: normalized.animationEnabled,
     });
     if (breedChanged) {
-      this.characterStage.selectBreed(
+      this.activateBreed(
         normalized.breed,
         normalized.handoverAnimation && !normalized.reducedMotion && !normalized.paused,
       );
-      this.onBreedChange?.(normalized.breed);
     }
   }
 
@@ -714,21 +914,20 @@ export class PetSessionActivity {
     this.lastTick = t;
     const pose: Pose = this.engine.update(dt, now);
     const shown: Pose = this.debugPose ?? pose;
-    const handoverActive = this.characterStage.isHandoverActive();
-    if (this.characterStage.isUsingBingo() || handoverActive) {
-      this.characterStage.update(dt, shown);
+    this.characterStage.update(dt, shown);
+    if (this.hasStarted && this.characterStage.activeActor() !== this.attachedPetRef) {
+      this.syncGlobalPetHooks();
+      this.notifyStageAndBreed();
     }
 
     if (!render) return;
-    const bingoActive =
-      this.characterStage.isUsingBingo() && this.characterStage.getBingoController().isActiveMotion();
+    const actorActive = this.characterStage.isActiveMotion();
     const active =
       pulses.length > 0 ||
       pose.pressed.size > 0 ||
       pose.bubbles.length > 0 ||
       pose.active ||
-      bingoActive ||
-      handoverActive;
+      actorActive;
     const minInterval = active ? 1000 / 60 : 1000 / 24;
     if (t - this.lastRender < minInterval - 1) return;
     this.lastRender = t;
@@ -750,7 +949,10 @@ export class PetSessionActivity {
     }
     this.clearNativeDragTimers();
     if (typeof window !== "undefined") {
-      if (window.Bingo === this.characterStage.getBingoController()) {
+      if (this.attachedPetRef && window.Pet === this.attachedPetRef) {
+        delete window.Pet;
+      }
+      if (this.attachedBingoRef && window.Bingo === this.attachedBingoRef) {
         delete window.Bingo;
       }
       const w = window as unknown as { __reaDebug?: ReaDebug };
@@ -758,12 +960,17 @@ export class PetSessionActivity {
         delete w.__reaDebug;
       }
     }
+    this.attachedPetRef = null;
+    this.attachedBingoRef = null;
     this.attachedDebugRef = null;
+    this.draggingActor = null;
+    this.characterStage.setOnActorChange(undefined);
     this.inputProvider.stop();
     this.sound.dispose();
     this.characterStage.dispose();
     for (const un of this.unlisteners) un();
     this.unlisteners = [];
     this.gateway.dispose();
+    (this.petPackGateway as { dispose?: () => void } | undefined)?.dispose?.();
   }
 }

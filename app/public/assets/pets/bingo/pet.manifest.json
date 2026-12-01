@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "id": "bingo",
+  "name": "Bingo（冰狗）",
+  "subtitle": "2D 骨骼软陶",
+  "author": "REA-Clack",
+  "version": "1.0.0",
+  "rendererKind": "mesh-rig",
+  "avatar": "avatar.svg",
+  "assets": {
+    "rig": "rig.json",
+    "atlas": "atlas.json",
+    "atlasImage": "atlas.png",
+    "animations": "animations.json"
+  },
+  "stageAlignment": {
+    "sourceSize": { "w": 1024, "h": 1024 },
+    "groundAnchor": { "x": 512, "y": 886 },
+    "assetToWorld": 0.285,
+    "worldAnchor": { "x": 230, "y": 335 },
+    "renderMargin": 320,
+    "providesOwnShadow": true
+  },
+  "capabilities": {
+    "pawIK": true,
+    "gazeTracking": true,
+    "mouthMode": "continuous",
+    "lipSync": true,
+    "dragPhysics": true,
+    "clickReactions": true,
+    "wireframeDebug": true,
+    "walkingSprite": false,
+    "states": [
+      "idle",
+      "hover",
+      "happy",
+      "wave",
+      "thinking",
+      "talking",
+      "surprised",
+      "sleep",
+      "dragging",
+      "landing"
+    ],
+    "expressions": [
+      "neutral",
+      "happy",
+      "surprised",
+      "sleepy",
+      "thinking",
+      "wink",
+      "talking"
+    ],
+    "motions": [
+      "wave",
+      "happy",
+      "surprised",
+      "bounce",
+      "nod"
+    ]
+  },
+  "interactions": {
+    "hitZones": [
+      {
+        "id": "cream",
+        "bone": "Cream_L_Tip",
+        "offset": { "x": 0, "y": 40 },
+        "rx": 196,
+        "ry": 182,
+        "space": "asset",
+        "action": "surprised",
+        "label": "奶油顶"
+      },
+      {
+        "id": "cream_c",
+        "bone": "Cream_C_Tip",
+        "offset": { "x": 0, "y": 40 },
+        "rx": 196,
+        "ry": 182,
+        "space": "asset",
+        "action": "surprised",
+        "label": "奶油顶"
+      },
+      {
+        "id": "cream_r",
+        "bone": "Cream_R_Tip",
+        "offset": { "x": 0, "y": 40 },
+        "rx": 196,
+        "ry": 204,
+        "space": "asset",
+        "action": "surprised",
+        "label": "奶油顶"
+      },
+      {
+        "id": "paw_l",
+        "bone": "Hand_L",
+        "offset": { "x": 0, "y": 0 },
+        "rx": 98,
+        "ry": 98,
+        "space": "asset",
+        "action": "wave",
+        "label": "左爪"
+      },
+      {
+        "id": "paw_r",
+        "bone": "Hand_R",
+        "offset": { "x": 0, "y": 0 },
+        "rx": 98,
+        "ry": 98,
+        "space": "asset",
+        "action": "wave",
+        "label": "右爪"
+      },
+      {
+        "id": "face",
+        "bone": "Face",
+        "offset": { "x": 0, "y": -8 },
+        "rx": 220,
+        "ry": 125,
+        "space": "asset",
+        "action": "happy",
+        "label": "脸蛋"
+      },
+      {
+        "id": "body",
+        "bone": "Body",
+        "offset": { "x": 0, "y": -195 },
+        "rx": 428,
+        "ry": 238,
+        "space": "asset",
+        "action": "happy",
+        "label": "身体"
+      }
+    ],
+    "onDoubleClick": "wave",
+    "typingFallback": "bounce",
+    "pettingResponse": {
+      "param": "CheekBlush",
+      "base": 0.9,
+      "scale": 0.45,
+      "weight": 0.85
+    }
+  },
+  "handover": {
+    "style": "push-squish"
+  }
+}

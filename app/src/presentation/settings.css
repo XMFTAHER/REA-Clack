@@ -217,9 +217,40 @@ body.settings-window #app {
 }
 
 /* ---------- 角色选择卡片 ---------- */
+.char-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.char-section-head .section-label {
+  margin: 0 2px;
+}
+
+.char-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-import {
+  padding: 5px 11px;
+  font-size: 12px;
+  border-color: rgba(200, 116, 67, 0.45);
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+}
+
+.btn-import:hover {
+  background: #fbe6d6;
+  border-color: var(--accent);
+}
+
 .char-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -228,16 +259,12 @@ body.settings-window #app {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 10px 12px;
   border-radius: var(--radius-card);
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  cursor: pointer;
-  text-align: center;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.12s;
+  overflow: hidden;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 
 .char-card:hover {
@@ -251,6 +278,22 @@ body.settings-window #app {
   box-shadow: 0 2px 8px rgba(200, 116, 67, 0.12);
 }
 
+.char-select {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  flex: 1;
+  padding: 14px 10px 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
 .char-thumb {
   width: 52px;
   height: 52px;
@@ -259,6 +302,14 @@ body.settings-window #app {
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
+  overflow: hidden;
+}
+
+.char-avatar-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  display: block;
 }
 
 .char-thumb-bingo,
@@ -266,6 +317,11 @@ body.settings-window #app {
 .about-avatar {
   background: linear-gradient(155deg, #dcecfb 0%, #bfd9f6 100%);
   border-color: rgba(120, 158, 204, 0.35);
+}
+
+.char-thumb-pig {
+  background: linear-gradient(155deg, #ffeef4 0%, #ffd8e6 100%);
+  border-color: rgba(201, 106, 136, 0.32);
 }
 
 .char-card[aria-pressed="true"] .char-thumb {
@@ -278,11 +334,23 @@ body.settings-window #app {
   border-color: rgba(105, 148, 202, 0.5);
 }
 
+.char-card[aria-pressed="true"] .char-thumb-pig {
+  background: linear-gradient(155deg, #ffe9f1 0%, #ffcee0 100%);
+  border-color: rgba(201, 106, 136, 0.5);
+}
+
+.char-info {
+  min-width: 0;
+  width: 100%;
+}
+
 .char-info strong {
   display: block;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .char-info span {
@@ -290,6 +358,71 @@ body.settings-window #app {
   margin-top: 2px;
   font-size: 11px;
   color: var(--text-muted);
+}
+
+.char-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.char-badge {
+  display: inline-block;
+  font-size: 10px;
+  line-height: 1.3;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.char-badge.is-custom {
+  background: #e9f5ee;
+  border-color: rgba(47, 133, 90, 0.28);
+  color: #216641;
+}
+
+.char-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  border-top: 1px solid rgba(226, 218, 208, 0.65);
+  background: rgba(246, 242, 235, 0.42);
+}
+
+.char-action-btn {
+  flex: 1;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.char-action-btn:hover {
+  background: #fffdfb;
+  color: var(--text);
+  border-color: #b7aa9a;
+}
+
+.char-action-btn.is-danger {
+  color: #a93b3b;
+  border-color: rgba(169, 59, 59, 0.28);
+}
+
+.char-action-btn.is-danger:hover {
+  background: #fff4f4;
+  border-color: #c85c5c;
 }
 
 .char-check {

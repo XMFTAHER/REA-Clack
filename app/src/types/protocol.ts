@@ -1,7 +1,10 @@
 // IPC 协议类型 —— 与 ARCHITECTURE.md §3 保持一致
 // Rust 侧 settings/types.rs 必须与本文件字段一一对应。
 
-export type Breed = "bingo" | "black" | "siamese" | "huangzongzi";
+import { isValidPetId } from "./petManifest";
+
+export { isValidPetId };
+export type Breed = string; // built-ins: "bingo" | "pig" | "black" | "siamese" | "huangzongzi"
 export type ToneKeyboard = "mx-clear" | "mx-blue";
 export type ToneMouse = "crisp" | "g502";
 export type PointingDevice = "mouse" | "trackpad";
